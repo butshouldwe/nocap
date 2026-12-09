@@ -1,0 +1,61 @@
+name: probe
+
+# Step-0 compatibility probe (ADR-072 D6 order 0).
+#
+# This workflow exists for one question: does GitHub Actions check out and
+# build a repository whose object format is SHA-1? It runs on the first push
+# to main and its run id is recorded in the step-0 receipt. Remove it when
+# step 1 lands.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: sha1 checkout and uv sync
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Toolchain (uv release binary, sha256-pinned)
+        env:
+          UV_VERSION: "0.11.17"
+          UV_SHA256: 0017ccecaeb4d431d7f93b583ebff0c5c38e00eb734fcf13d05f72ca419125fe
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uv
+          python3 - <<'EOF'
+          import hashlib, os, tarfile, urllib.request
+          v, want = os.environ["UV_VERSION"], os.environ["UV_SHA256"]
+          url = f"https://github.com/astral-sh/uv/releases/download/{v}/uv-x86_64-unknown-linux-gnu.tar.gz"
+          urllib.request.urlretrieve(url, "/tmp/uv/uv.tgz")
+          got = hashlib.sha256(open("/tmp/uv/uv.tgz", "rb").read()).hexdigest()
+          if got != want:
+              raise SystemExit(f"uv tarball sha256 {got} != pinned {want}")
+          with tarfile.open("/tmp/uv/uv.tgz") as t:
+              for name in ("uv", "uvx"):
+                  src = t.extractfile(f"uv-x86_64-unknown-linux-gnu/{name}")
+                  assert src is not None
+                  with open(f"/tmp/uv/{name}", "wb") as dst:
+                      dst.write(src.read())
+                  os.chmod(f"/tmp/uv/{name}", 0o755)
+          EOF
+          echo "/tmp/uv" >> "$GITHUB_PATH"
+
+      - name: Prove the checked-out commit id is 40 hex characters
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          echo "HEAD=$sha"
+          echo "length=${#sha}"
+          test "${#sha}" -eq 40
+
+      - name: Sync (locked)
+        run: uv sync --locked --python 3.11
+
+      - name: Import the package
+        run: uv run python -c "import nocap; print('nocap', nocap.__version__)"
