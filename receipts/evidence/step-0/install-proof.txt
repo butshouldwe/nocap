@@ -1,0 +1,7 @@
+Building source distribution...
+Building wheel from source distribution...
+Successfully built dist-install-proof/nocap-0.0.0.tar.gz
+Successfully built dist-install-proof/nocap-0.0.0-py3-none-any.whl
+install proof: built nocap 0.0.0 (nocap-0.0.0-py3-none-any.whl, nocap-0.0.0.tar.gz)
+install proof: installed and zip-imported nocap 0.0.0
+install proof: a wrong hash is refused

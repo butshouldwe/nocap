@@ -1,0 +1,110 @@
+== D1 scope: the package passes
++ uv run python -m ci.gates.scope
+scope: 0 finding(s)
+-- exit 0 (want 0)
+
+== D1 scope: a scorer that imports a clock fails
++ uv run python -m ci.gates.scope --file tests/fixtures/scope/scorer_io_import.py
+tests/fixtures/scope/scorer_io_import.py:6: S1_IO_IMPORT: scorer imports time
+scope: 1 finding(s)
+-- exit 1 (want 1)
+
+== D1 scope: a scorer that calls open fails
++ uv run python -m ci.gates.scope --file tests/fixtures/scope/scorer_open_call.py
+tests/fixtures/scope/scorer_open_call.py:8: S1_OPEN_CALL: scorer calls open()
+scope: 1 finding(s)
+-- exit 1 (want 1)
+
+== D1 scope: a module that imports the network fails
++ uv run python -m ci.gates.scope --file tests/fixtures/scope/runner_network_import.py
+tests/fixtures/scope/runner_network_import.py:5: S2_NETWORK_IMPORT: imports urllib
+scope: 1 finding(s)
+-- exit 1 (want 1)
+
+== D1 scope: an undeclared environment read fails
++ uv run python -m ci.gates.scope --file tests/fixtures/scope/module_env_read.py
+tests/fixtures/scope/module_env_read.py:7: S2_ENV_READ: reads NOCAP_TOKEN
+scope: 1 finding(s)
+-- exit 1 (want 1)
+
+== D1 scope: a third-party import fails
++ uv run python -m ci.gates.scope --file tests/fixtures/scope/module_third_party.py
+tests/fixtures/scope/module_third_party.py:5: S3_THIRD_PARTY_IMPORT: imports yaml
+scope: 1 finding(s)
+-- exit 1 (want 1)
+
+== D1 scope: a module with no kind fails
++ uv run python -m ci.gates.scope --file tests/fixtures/scope/module_no_kind.py
+tests/fixtures/scope/module_no_kind.py:0: S4_UNDECLARED_KIND: add MODULE_KIND = 'scorer' or 'runner'
+scope: 1 finding(s)
+-- exit 1 (want 1)
+
+== oracle: the empty package passes
++ uv run python -m ci.gates.oracle
+oracle: 0 row(s), 0 not ok, 0 finding(s)
+-- exit 0 (want 0)
+
+== oracle: a rule without rows fails
++ uv run python -m ci.gates.oracle --package tests/fixtures/oracle/rule_without_row/src/fix_rule_without_row --table tests/fixtures/oracle/rule_without_row/table.json --fixtures-root tests/fixtures/oracle/rule_without_row/fixtures
+O5_MISSING_OUTCOME: rule fix_rule_without_row.scorer:blank_facts has no row for outcome pass
+O5_MISSING_OUTCOME: rule fix_rule_without_row.scorer:blank_facts has no row for outcome fail
+O5_MISSING_OUTCOME: rule fix_rule_without_row.scorer:blank_facts has no row for outcome no_result
+O2_RULE_WITHOUT_ROWS: rule fix_rule_without_row.scorer:blank_facts has no rows
+oracle: 0 row(s), 0 not ok, 4 finding(s)
+-- exit 1 (want 1)
+
+== oracle: an unknown rule fails
++ uv run python -m ci.gates.oracle --package tests/fixtures/oracle/unknown_rule/src/fix_unknown_rule --table tests/fixtures/oracle/unknown_rule/table.json --fixtures-root tests/fixtures/oracle/unknown_rule/fixtures
+O1_UNKNOWN_RULE: row unknown:pass names fix_unknown_rule.scorer:nope
+oracle: 1 row(s), 0 not ok, 1 finding(s)
+-- exit 1 (want 1)
+
+== oracle: a missing fixture fails
++ uv run python -m ci.gates.oracle --package tests/fixtures/oracle/missing_fixture/src/fix_missing_fixture --table tests/fixtures/oracle/missing_fixture/table.json --fixtures-root tests/fixtures/oracle/missing_fixture/fixtures
+O3_MISSING_FIXTURE: row blank_facts:pass: tests/fixtures/oracle/missing_fixture/fixtures/absent_pass.py is missing
+O3_MISSING_FIXTURE: row blank_facts:fail: tests/fixtures/oracle/missing_fixture/fixtures/absent_fail.py is missing
+O3_MISSING_FIXTURE: row blank_facts:no_result: tests/fixtures/oracle/missing_fixture/fixtures/absent_no_result.py is missing
+oracle: 3 row(s), 3 not ok, 3 finding(s)
+-- exit 1 (want 1)
+
+== oracle: a fixture that passes fails the gate
++ uv run python -m ci.gates.oracle --package tests/fixtures/oracle/fixture_passes/src/fix_fixture_passes --table tests/fixtures/oracle/fixture_passes/table.json --fixtures-root tests/fixtures/oracle/fixture_passes/fixtures
+O4_FIXTURE_DOES_NOT_FAIL: row blank_facts:pass: fixture returns the expected outcome pass
+O4_FIXTURE_DOES_NOT_FAIL: row blank_facts:fail: fixture returns the expected outcome fail
+O4_FIXTURE_DOES_NOT_FAIL: row blank_facts:no_result: fixture returns the expected outcome no_result
+oracle: 3 row(s), 3 not ok, 3 finding(s)
+-- exit 1 (want 1)
+
+== mutation: no declared mutants passes
++ uv run python -m ci.gates.mutation --declared
+mutation: 0 mutant(s), 0 survivor(s)
+-- exit 0 (want 0)
+
+== mutation: a deleted killing row names a survivor
++ uv run python -m ci.gates.mutation --declared --root tests/fixtures/mutation/survivor --declared-file mutants/declared.toml
+M1_DECLARED_MUTANT_SURVIVED: revert-never-fail: row never_fail:pass did not fail; killed rows were []
+mutation: 1 mutant(s), 0 survivor(s)
+-- exit 1 (want 1)
+
+== mutation: the same mutant is killed when its row exists
++ uv run python -m ci.gates.mutation --declared --root tests/fixtures/mutation/killed --declared-file mutants/declared.toml
+mutation: 1 mutant(s), 0 survivor(s)
+-- exit 0 (want 0)
+
+== mutation: no scorer modules passes the tool gate
++ uv run python -m ci.gates.mutation --tool
+mutation: 0 file(s), 0 survivor(s)
+-- exit 0 (want 0)
+
+== version: the repository declarations agree
++ uv run python -m ci.gates.version
+version: 0 finding(s)
+-- exit 0 (want 0)
+
+== version: a mismatch fails
++ uv run python -m ci.gates.version --pyproject tests/fixtures/version/mismatch/pyproject.toml --init tests/fixtures/version/mismatch/nocap/__init__.py
+V1_VERSION_MISMATCH: tests/fixtures/version/mismatch/pyproject.toml has 1.2.3, tests/fixtures/version/mismatch/nocap/__init__.py has 1.2.4
+version: 1 finding(s)
+-- exit 1 (want 1)
+
+EVIDENCE OK: every gate passed on the repository and failed on its fixture

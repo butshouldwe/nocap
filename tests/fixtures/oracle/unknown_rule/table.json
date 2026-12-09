@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "unknown:pass",
+      "rule": "fix_unknown_rule.scorer:nope",
+      "scorer": "fix_unknown_rule.scorer:score",
+      "facts": {"outcome": "pass"},
+      "expected": "pass",
+      "fixture": "flip.py",
+      "fixture_expected": "fail"
+    }
+  ]
+}

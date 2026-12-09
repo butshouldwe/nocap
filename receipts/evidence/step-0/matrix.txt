@@ -1,0 +1,39 @@
+########## python 3.11
+Python 3.11.15
+ruff: ok
+format: ok
+Success: no issues found in 17 source files
+39 passed in 2.26s
+scope: 0 finding(s)
+oracle: 0 row(s), 0 not ok, 0 finding(s)
+mutation: 0 mutant(s), 0 survivor(s)
+mutation: 0 file(s), 0 survivor(s)
+version: 0 finding(s)
+1 passed in 0.05s
+
+########## python 3.13
+Python 3.13.5
+ruff: ok
+format: ok
+Success: no issues found in 17 source files
+39 passed in 1.99s
+scope: 0 finding(s)
+oracle: 0 row(s), 0 not ok, 0 finding(s)
+mutation: 0 mutant(s), 0 survivor(s)
+mutation: 0 file(s), 0 survivor(s)
+version: 0 finding(s)
+1 passed in 0.04s
+
+########## python 3.14
+Python 3.14.5
+ruff: ok
+format: ok
+Success: no issues found in 17 source files
+39 passed in 2.25s
+scope: 0 finding(s)
+oracle: 0 row(s), 0 not ok, 0 finding(s)
+mutation: 0 mutant(s), 0 survivor(s)
+mutation: 0 file(s), 0 survivor(s)
+version: 0 finding(s)
+1 passed in 0.04s
+

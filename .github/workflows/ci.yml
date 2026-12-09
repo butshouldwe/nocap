@@ -1,0 +1,184 @@
+name: ci
+
+# Required status checks:
+#   ci / verify (3.11), ci / verify (3.13), ci / verify (3.14)
+#   ci / mutation
+# CodSpeed is report-only: it runs, and its result never blocks a merge.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the pull request base ref
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin \
+            "+refs/heads/${GITHUB_BASE_REF}:refs/remotes/origin/${GITHUB_BASE_REF}"
+
+      - name: Toolchain (uv release binary, sha256-pinned)
+        env:
+          UV_VERSION: "0.11.17"
+          UV_SHA256: 0017ccecaeb4d431d7f93b583ebff0c5c38e00eb734fcf13d05f72ca419125fe
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uv
+          python3 - <<'EOF'
+          import hashlib, os, tarfile, urllib.request
+          v, want = os.environ["UV_VERSION"], os.environ["UV_SHA256"]
+          url = f"https://github.com/astral-sh/uv/releases/download/{v}/uv-x86_64-unknown-linux-gnu.tar.gz"
+          urllib.request.urlretrieve(url, "/tmp/uv/uv.tgz")
+          got = hashlib.sha256(open("/tmp/uv/uv.tgz", "rb").read()).hexdigest()
+          if got != want:
+              raise SystemExit(f"uv tarball sha256 {got} != pinned {want}")
+          with tarfile.open("/tmp/uv/uv.tgz") as t:
+              for name in ("uv", "uvx"):
+                  src = t.extractfile(f"uv-x86_64-unknown-linux-gnu/{name}")
+                  assert src is not None
+                  with open(f"/tmp/uv/{name}", "wb") as dst:
+                      dst.write(src.read())
+                  os.chmod(f"/tmp/uv/{name}", 0o755)
+          EOF
+          echo "/tmp/uv" >> "$GITHUB_PATH"
+
+      - name: Sync (locked)
+        run: uv sync --locked --python ${{ matrix.python-version }}
+
+      - name: Lint and format
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Types
+        run: uv run mypy
+
+      - name: Version gate
+        if: github.event_name == 'pull_request'
+        run: uv run python -m ci.gates.version --base-ref "origin/${{ github.base_ref }}"
+
+      - name: D1 scope gate
+        run: uv run python -m ci.gates.scope
+
+      - name: Oracle-table gate
+        run: uv run python -m ci.gates.oracle --report "$RUNNER_TEMP/oracle.json"
+
+      - name: Declared-mutant gate
+        run: uv run python -m ci.gates.mutation --declared
+
+      - name: Unit tests
+        run: |
+          set -euo pipefail
+          uv run pytest -q -p no:cacheprovider > /tmp/pytest.out 2>&1 || { cat /tmp/pytest.out; exit 1; }
+          cat /tmp/pytest.out
+          grep -Eq '[1-9][0-9]* passed' /tmp/pytest.out
+          if grep -Eq ' skipped' /tmp/pytest.out; then echo "skipped tests in CI"; exit 1; fi
+
+      - name: Benchmarks (smoke run of the declared hot paths)
+        run: uv run pytest -q -p no:cacheprovider bench
+
+      - name: Install proof
+        if: matrix.python-version == '3.11'
+        env:
+          PYTHON: python3.11
+        run: sh ci/install_proof.sh
+
+  mutation:
+    name: mutation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Toolchain (uv release binary, sha256-pinned)
+        env:
+          UV_VERSION: "0.11.17"
+          UV_SHA256: 0017ccecaeb4d431d7f93b583ebff0c5c38e00eb734fcf13d05f72ca419125fe
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uv
+          python3 - <<'EOF'
+          import hashlib, os, tarfile, urllib.request
+          v, want = os.environ["UV_VERSION"], os.environ["UV_SHA256"]
+          url = f"https://github.com/astral-sh/uv/releases/download/{v}/uv-x86_64-unknown-linux-gnu.tar.gz"
+          urllib.request.urlretrieve(url, "/tmp/uv/uv.tgz")
+          got = hashlib.sha256(open("/tmp/uv/uv.tgz", "rb").read()).hexdigest()
+          if got != want:
+              raise SystemExit(f"uv tarball sha256 {got} != pinned {want}")
+          with tarfile.open("/tmp/uv/uv.tgz") as t:
+              for name in ("uv", "uvx"):
+                  src = t.extractfile(f"uv-x86_64-unknown-linux-gnu/{name}")
+                  assert src is not None
+                  with open(f"/tmp/uv/{name}", "wb") as dst:
+                      dst.write(src.read())
+                  os.chmod(f"/tmp/uv/{name}", 0o755)
+          EOF
+          echo "/tmp/uv" >> "$GITHUB_PATH"
+
+      - name: Sync (locked)
+        run: uv sync --locked --python 3.11
+
+      - name: mutmut gate
+        run: uv run python -m ci.gates.mutation --tool
+
+  codspeed:
+    name: codspeed (report-only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Report-only in v1 (ADR-072 D3.5): the job runs on every PR and never
+    # blocks a merge.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Toolchain (uv release binary, sha256-pinned)
+        env:
+          UV_VERSION: "0.11.17"
+          UV_SHA256: 0017ccecaeb4d431d7f93b583ebff0c5c38e00eb734fcf13d05f72ca419125fe
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uv
+          python3 - <<'EOF'
+          import hashlib, os, tarfile, urllib.request
+          v, want = os.environ["UV_VERSION"], os.environ["UV_SHA256"]
+          url = f"https://github.com/astral-sh/uv/releases/download/{v}/uv-x86_64-unknown-linux-gnu.tar.gz"
+          urllib.request.urlretrieve(url, "/tmp/uv/uv.tgz")
+          got = hashlib.sha256(open("/tmp/uv/uv.tgz", "rb").read()).hexdigest()
+          if got != want:
+              raise SystemExit(f"uv tarball sha256 {got} != pinned {want}")
+          with tarfile.open("/tmp/uv/uv.tgz") as t:
+              for name in ("uv", "uvx"):
+                  src = t.extractfile(f"uv-x86_64-unknown-linux-gnu/{name}")
+                  assert src is not None
+                  with open(f"/tmp/uv/{name}", "wb") as dst:
+                      dst.write(src.read())
+                  os.chmod(f"/tmp/uv/{name}", 0o755)
+          EOF
+          echo "/tmp/uv" >> "$GITHUB_PATH"
+
+      - name: Sync (locked)
+        run: uv sync --locked --python 3.13
+
+      - name: CodSpeed
+        uses: CodSpeedHQ/action@439b5a667017c47942d5bf3d85afd15f6855b9f5 # v5.8.1
+        env:
+          CODSPEED_TOKEN: ${{ secrets.CODSPEED_TOKEN }}
+        with:
+          mode: simulation
+          run: uv run pytest bench --codspeed -q -p no:cacheprovider

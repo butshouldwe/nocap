@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "blank_facts:pass",
+      "rule": "fix_fixture_passes.scorer:blank_facts",
+      "scorer": "fix_fixture_passes.scorer:score",
+      "facts": {"outcome": "pass"},
+      "expected": "pass",
+      "fixture": "same.py",
+      "fixture_expected": "fail"
+    },
+    {
+      "id": "blank_facts:fail",
+      "rule": "fix_fixture_passes.scorer:blank_facts",
+      "scorer": "fix_fixture_passes.scorer:score",
+      "facts": {"outcome": "fail"},
+      "expected": "fail",
+      "fixture": "same.py",
+      "fixture_expected": "pass"
+    },
+    {
+      "id": "blank_facts:no_result",
+      "rule": "fix_fixture_passes.scorer:blank_facts",
+      "scorer": "fix_fixture_passes.scorer:score",
+      "facts": {"outcome": "no_result"},
+      "expected": "no_result",
+      "fixture": "same.py",
+      "fixture_expected": "pass"
+    }
+  ]
+}

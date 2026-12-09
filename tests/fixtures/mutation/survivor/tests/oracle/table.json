@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "always_pass:pass",
+      "rule": "nocap.scorer:always_pass",
+      "scorer": "nocap.scorer:score",
+      "facts": {},
+      "expected": "pass",
+      "fixture": "flip.py",
+      "fixture_expected": "fail"
+    }
+  ]
+}

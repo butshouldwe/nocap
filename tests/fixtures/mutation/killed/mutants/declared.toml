@@ -1,0 +1,8 @@
+schema = 1
+
+[[mutant]]
+id = "revert-always-pass"
+module = "src/nocap/scorer.py"
+find = 'return "pass"'
+replace = 'return "fail"'
+killed_by = "always_pass:pass"

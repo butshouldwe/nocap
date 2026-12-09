@@ -1,0 +1,6 @@
+schema = 1
+
+# A survivor of the mutmut gate fails unless it is listed here with a reason.
+# An entry that is no longer a survivor fails as stale, so this file cannot
+# accumulate. It is reviewed as code. Step 0 has no scorer modules.
+equivalent = []

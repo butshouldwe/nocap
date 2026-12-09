@@ -1,0 +1,12 @@
+schema = 1
+
+# The row that would kill this mutant was deleted from table.json, so the
+# declared gate must name the mutant as a survivor.
+[[mutant]]
+id = "revert-never-fail"
+module = "src/nocap/scorer.py"
+find = '''def other(facts: dict[str, object]) -> str:
+    return "fail"'''
+replace = '''def other(facts: dict[str, object]) -> str:
+    return "pass"'''
+killed_by = "never_fail:pass"

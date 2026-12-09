@@ -1,0 +1,7 @@
+# The declared environment allowlist for D1 check S2.
+#
+# A module may read an environment variable only when its name is listed here.
+# The list is empty on purpose: a scorer that needs a credential is a design
+# error, and a runner that needs one adds its name in the same PR that adds the
+# read, so the reviewer sees both.
+env_allowlist = []
