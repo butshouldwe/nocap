@@ -1,0 +1,33 @@
+# Step-0 local compatibility probe (2026-12-10)
+
+## Local tools
+git version 2.47.3
+uv 0.11.17 (x86_64-unknown-linux-gnu)
+Python 3.13.5
+
+## Remote
+repository: https://github.com/butshouldwe/nocap
+
+## 1. The history is SHA-1
+`git rev-parse --show-object-format` returns `sha1`. Commit ids are 40 hex
+characters. The `probe` workflow asserts the same length on the checked-out
+commit.
+
+## 2. Why the earlier SHA-256 repository was abandoned
+A SHA-256 repository was tried first. Checkout and the locked `uv` sync passed
+on it, but the CodSpeed runner 5.8.1 could not open it:
+
+    Error: Failed to open repository at path: $GITHUB_WORKSPACE
+
+The runner embeds libgit2 1.9.3, which does not open SHA-256 repositories. The
+same tree as a SHA-1 repository opens and stops only at the missing upload
+token. The repository is therefore recreated as SHA-1 before the history is
+pushed.
+
+## 3. The probe on the first push
+The maintainer recreates the repository as SHA-1. The `probe` workflow then
+asserts `length=40` on the checked-out commit, runs a locked sync and imports
+the package.
+
+## 4. Mirror
+A read-only mirror is maintained elsewhere; it is not part of this repository.

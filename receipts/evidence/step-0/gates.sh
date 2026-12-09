@@ -23,7 +23,7 @@ check() {
     echo
 }
 
-PY="uv run python"
+PY="${PY:-python3}"
 
 check "D1 scope: the package passes" 0 $PY -m ci.gates.scope
 check "D1 scope: a scorer that imports a clock fails" 1 \
