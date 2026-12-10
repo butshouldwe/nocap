@@ -1,5 +1,7 @@
 # nocap
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/butshouldwe/nocap?utm_source=badge)
+
 Verdicts on evidence: a typed, dependency-free Python library that decides
 whether a recorded fact set passes, fails or has no result.
 
@@ -55,7 +57,7 @@ uv sync --locked
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run pytest
-uv run pytest bench
+uv run pytest bench                 # add --codspeed to measure, as the CI job does
 uv run python -m ci.gates.scope
 uv run python -m ci.gates.oracle
 uv run python -m ci.gates.mutation --declared

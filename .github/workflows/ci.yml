@@ -144,6 +144,10 @@ jobs:
     # Report-only in v1 (ADR-072 D3.5): the job runs on every PR and never
     # blocks a merge.
     continue-on-error: true
+    permissions:
+      contents: read
+      # CodSpeed authenticates the upload with GitHub OIDC; no token secret.
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -176,9 +180,7 @@ jobs:
         run: uv sync --locked --python 3.13
 
       - name: CodSpeed
-        uses: CodSpeedHQ/action@439b5a667017c47942d5bf3d85afd15f6855b9f5 # v5.8.1
-        env:
-          CODSPEED_TOKEN: ${{ secrets.CODSPEED_TOKEN }}
+        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         with:
           mode: simulation
           run: uv run pytest bench --codspeed -q -p no:cacheprovider
