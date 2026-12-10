@@ -6,10 +6,40 @@
 # the wheel zip, then prove a wrong hash is refused.
 set -eu
 
-PYTHON="${PYTHON:-python3.11}"
+PYTHON="${PYTHON:-}"
 DIST="${DIST:-dist-install-proof}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+
+# Resolve the 3.11 floor interpreter. $PYTHON wins when the caller sets it.
+# Otherwise ask uv, which installed the interpreter the workflow synced: the
+# runner has no python3.11 on PATH, so a hard-coded name exits 127 there.
+if [ -z "$PYTHON" ]; then
+    PYTHON="$(uv python find 3.11 2>/dev/null || true)"
+fi
+if [ -z "$PYTHON" ]; then
+    echo "install proof FAILED: \$PYTHON is unset and 'uv python find 3.11' found no interpreter." >&2
+    echo "Set PYTHON to a Python 3.11+ executable or run 'uv python install 3.11'." >&2
+    exit 1
+fi
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+    echo "install proof FAILED: PYTHON='$PYTHON' is not an executable." >&2
+    echo "Set PYTHON to a Python 3.11+ executable or run 'uv python install 3.11'." >&2
+    exit 1
+fi
+if ! "$PYTHON" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)'; then
+    echo "install proof FAILED: PYTHON='$PYTHON' is $("$PYTHON" -V 2>&1), below the 3.11 floor." >&2
+    exit 1
+fi
+# uv-created virtual environments ship without pip. Seed it from the standard
+# library so the hash-checked install below runs a real pip.
+if ! "$PYTHON" -m pip --version >/dev/null 2>&1; then
+    "$PYTHON" -m ensurepip --default-pip >/dev/null
+fi
+if ! "$PYTHON" -m pip --version >/dev/null 2>&1; then
+    echo "install proof FAILED: PYTHON='$PYTHON' has no pip and ensurepip could not add one." >&2
+    exit 1
+fi
 
 rm -rf "$DIST"
 uv build --out-dir "$DIST" >/dev/null

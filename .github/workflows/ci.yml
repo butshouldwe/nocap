@@ -95,8 +95,8 @@ jobs:
 
       - name: Install proof
         if: matrix.python-version == '3.11'
-        env:
-          PYTHON: python3.11
+        # The script resolves the 3.11 floor through uv: the runner has no
+        # python3.11 on PATH.
         run: sh ci/install_proof.sh
 
   mutation:
