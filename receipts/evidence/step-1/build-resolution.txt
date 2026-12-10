@@ -1,0 +1,7 @@
+$ uv build -v --out-dir "$(mktemp -d)" --build-constraint build-constraints.txt --require-hashes 2>&1 | grep -E "Adding direct dependency: hatchling|Searching for a compatible version of hatchling|Selecting: hatchling" | head -5
+DEBUG Adding direct dependency: hatchling*
+DEBUG Adding direct dependency: hatchling>=1.33.0, <1.33.0+
+DEBUG Adding direct dependency: hatchling>=1.33.0, <1.33.0+
+DEBUG Searching for a compatible version of hatchling (>=1.33.0, <1.33.0+)
+DEBUG Selecting: hatchling==1.33.0 [compatible] (hatchling-1.33.0-py3-none-any.whl)
+# exit: 0

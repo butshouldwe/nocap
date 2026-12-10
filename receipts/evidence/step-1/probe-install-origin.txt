@@ -1,0 +1,4 @@
+$ sh receipts/evidence/step-1/expect-failure.sh python3 -I -S ci/install_check.py site tests/fixtures/install/empty-target 0.0.0
+install proof FAILED: site target tests/fixtures/install/empty-target does not provide nocap: No module named 'nocap'
+rejected as required: exit 1
+# exit: 0

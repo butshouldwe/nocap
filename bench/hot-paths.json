@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "policy": "Closed inventory: every benchmark in bench/ must be declared here, and every declared id must have exactly one benchmark (tests/test_bench_manifest.py). Only deterministic pure-CPU paths.",
+  "hot_paths": [
+    {
+      "id": "d1_scope_scan",
+      "symbol": "ci.gates.scope.check_source",
+      "benchmark": "bench/test_bench_scope.py::test_scan_synthetic_module",
+      "provenance": "The D1 scope gate parses every module of the library on every pull request. Step 0 has no scorer modules, so the gate's own scan is the only CPU path in the repository; the user-operation benchmarks ADR-072 D3.5 names (score 10,000 records, judge a large TAP report) arrive with the scorers in step 1.",
+      "contract": "Scanning a module stays linear in the number of statements; a quadratic walk in the AST visitor would show here first.",
+      "baseline_band": "pending: set from the first CodSpeed simulation run on main; proposed band +/-5% instructions"
+    }
+  ],
+  "rejected": [
+    {
+      "surface": "ci.gates.oracle.check",
+      "reason": "Imports and executes fixtures, so wall-clock measures file I/O and the interpreter, not the gate logic. Covered by tests."
+    },
+    {
+      "surface": "ci.gates.mutation",
+      "reason": "Spawns mutmut and pytest; I/O-bound. Covered by the gate's own tests."
+    }
+  ]
+}

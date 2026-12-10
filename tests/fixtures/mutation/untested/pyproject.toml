@@ -1,0 +1,14 @@
+[project]
+name = "mut-untested"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.mutmut]
+source_paths = ["mp.py"]
+pytest_add_cli_args_test_selection = ["test_mp.py"]
+mutants_dir = ".mutmut"

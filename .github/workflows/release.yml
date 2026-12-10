@@ -1,0 +1,148 @@
+name: release
+
+# ADR-072 D4: a release is a workflow_dispatch run inside the `release`
+# environment, which requires an approving reviewer (Steve). The job never runs
+# on a push, and nothing here runs until someone dispatches it.
+#
+# The tag writer is the GITHUB_TOKEN of this job (RELEASE-PUBLISH-ENV-APPROVAL,
+# DECISIONS D6). The workflow refuses a version that disagrees with the source,
+# a tag that already exists, and an asset name that disagrees with the version
+# (RELEASE-BUILT-VERSION-EQUALS-TAG).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the v prefix (for example 0.1.0)"
+        required: true
+        type: string
+      dry_run:
+        description: "Build and verify only; do not create a tag or a release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: build and publish release assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      # A repository setting, not a workflow guard: the environment must exist
+      # with a required reviewer before this workflow is enabled. This file
+      # cannot create or verify it; the receipt names the readback command.
+      name: release
+      url: https://github.com/butshouldwe/nocap/releases/tag/v${{ inputs.version }}
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Toolchain (uv release binary, sha256-pinned)
+        env:
+          UV_VERSION: "0.11.17"
+          UV_SHA256: 0017ccecaeb4d431d7f93b583ebff0c5c38e00eb734fcf13d05f72ca419125fe
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uv
+          python3 - <<'EOF'
+          import hashlib, os, tarfile, urllib.request
+          v, want = os.environ["UV_VERSION"], os.environ["UV_SHA256"]
+          url = f"https://github.com/astral-sh/uv/releases/download/{v}/uv-x86_64-unknown-linux-gnu.tar.gz"
+          urllib.request.urlretrieve(url, "/tmp/uv/uv.tgz")
+          got = hashlib.sha256(open("/tmp/uv/uv.tgz", "rb").read()).hexdigest()
+          if got != want:
+              raise SystemExit(f"uv tarball sha256 {got} != pinned {want}")
+          with tarfile.open("/tmp/uv/uv.tgz") as t:
+              for name in ("uv", "uvx"):
+                  src = t.extractfile(f"uv-x86_64-unknown-linux-gnu/{name}")
+                  assert src is not None
+                  with open(f"/tmp/uv/{name}", "wb") as dst:
+                      dst.write(src.read())
+                  os.chmod(f"/tmp/uv/{name}", 0o755)
+          EOF
+          echo "/tmp/uv" >> "$GITHUB_PATH"
+
+      - name: Sync (locked, no project build)
+        # The project is not needed in the environment: the version check reads
+        # files and `uv build` builds from the source tree. Skipping the local
+        # build keeps the only build in this job the hash-verified one below.
+        run: uv sync --locked --python 3.11 --no-install-project
+
+      - name: Refuse a version that is not the source version
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import os, tomllib
+          version = os.environ["VERSION"]
+          source = open("src/nocap/__init__.py", encoding="utf-8").read()
+          declared = [line for line in source.splitlines() if line.startswith("__version__")]
+          project = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          if declared != [f'__version__ = "{version}"'] or project != version:
+              raise SystemExit(f"input {version}; source {declared}; pyproject {project}")
+          EOF
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "tag v$VERSION already exists"
+            exit 1
+          fi
+
+      - name: Build wheel and sdist from the lock
+        # --require-hashes makes the builder and its dependencies resolve only
+        # from build-constraints.txt at the pinned sha256 values.
+        run: |
+          set -euo pipefail
+          uv build --out-dir dist --build-constraint build-constraints.txt --require-hashes
+          ls dist
+          test -f "dist/nocap-${VERSION}-py3-none-any.whl"
+          test -f "dist/nocap-${VERSION}.tar.gz"
+
+      - name: Checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum "nocap-${VERSION}-py3-none-any.whl" "nocap-${VERSION}.tar.gz" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: SBOM (SUPPLYCHAIN-SBOM-PER-RELEASE)
+        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        with:
+          path: dist
+          format: spdx-json
+          output-file: dist/nocap-${{ inputs.version }}.spdx.json
+          upload-artifact: false
+
+      - name: Create the tag
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          git tag -a "v$VERSION" -m "nocap $VERSION"
+          git push origin "refs/tags/v$VERSION"
+
+      - name: Publish the release
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" \
+            --verify-tag \
+            --title "nocap $VERSION" \
+            --notes "Release assets only. Install with a hash-pinned URL; see README." \
+            "dist/nocap-${VERSION}-py3-none-any.whl" \
+            "dist/nocap-${VERSION}.tar.gz" \
+            dist/SHA256SUMS \
+            "dist/nocap-${VERSION}.spdx.json"
+
+      - name: Dry-run summary
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo "dry run: no tag, no release"
+          ls -l dist

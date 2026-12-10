@@ -8,3 +8,4 @@ __pycache__/
 .mutmut/
 dist/
 dist-install-proof/
+.gate-tmp.*

@@ -1,0 +1,6 @@
+schema = 1
+
+# Declared mutants revert one scorer rule each. A named oracle row must fail,
+# or the gate reports M1_DECLARED_MUTANT_SURVIVED. Step 0 has no scorer modules,
+# so the list is empty on purpose; step 1 adds the first entries.
+mutant = []
