@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import pytest
+from pytest_codspeed import BenchmarkFixture
 
 from bench.fixtures import synthetic_module
 from ci.gates.scope import check_source
 
 
-@pytest.mark.benchmark
-def test_scan_synthetic_module() -> None:
+def test_scan_synthetic_module(benchmark: BenchmarkFixture) -> None:
+    # The module is built outside the measured call, so only the scan is timed.
     source = synthetic_module()
-    findings = check_source(source, "synthetic.py")
+    findings = benchmark(check_source, source, "synthetic.py")
     assert findings == []
