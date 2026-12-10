@@ -11,6 +11,7 @@ from ci.gates.oracle import (
     O2_RULE_WITHOUT_ROWS,
     O3_MISSING_FIXTURE,
     O4_FIXTURE_DOES_NOT_FAIL,
+    O11_ROW_TARGET_MISMATCH,
     check,
     declared_rules,
 )
@@ -22,6 +23,7 @@ CASES: dict[str, str] = {
     "unknown_rule": O1_UNKNOWN_RULE,
     "missing_fixture": O3_MISSING_FIXTURE,
     "fixture_passes": O4_FIXTURE_DOES_NOT_FAIL,
+    "row_target_mismatch": O11_ROW_TARGET_MISMATCH,
 }
 
 
@@ -42,3 +44,13 @@ def test_empty_package_passes_with_zero_counts() -> None:
 
 def test_declares_only_scorer_rules() -> None:
     assert declared_rules(Path("src/nocap")) == {}
+
+
+def test_row_target_must_be_the_declared_callable() -> None:
+    root = FIXTURES / "row_target_mismatch"
+    findings, results = check(
+        root / "src" / "fix_row_target_mismatch", root / "table.json", root / "fixtures"
+    )
+    codes = [finding.code for finding in findings]
+    assert codes.count(O11_ROW_TARGET_MISMATCH) == 3
+    assert all(row["ok"] is False for row in results)

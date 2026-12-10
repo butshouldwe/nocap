@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "mismatch:pass",
+      "rule": "fix_row_target_mismatch.scorer:always_declared",
+      "scorer": "builtins:str",
+      "facts": "pass",
+      "expected": "pass",
+      "fixture": "flip_pass.py",
+      "fixture_expected": "fail"
+    },
+    {
+      "id": "mismatch:fail",
+      "rule": "fix_row_target_mismatch.scorer:always_declared",
+      "scorer": "builtins:str",
+      "facts": "fail",
+      "expected": "fail",
+      "fixture": "flip_fail.py",
+      "fixture_expected": "pass"
+    },
+    {
+      "id": "mismatch:no_result",
+      "rule": "fix_row_target_mismatch.scorer:always_declared",
+      "scorer": "builtins:str",
+      "facts": "no_result",
+      "expected": "no_result",
+      "fixture": "flip_no_result.py",
+      "fixture_expected": "pass"
+    }
+  ]
+}

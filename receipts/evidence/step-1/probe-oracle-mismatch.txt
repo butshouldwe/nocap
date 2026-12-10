@@ -1,0 +1,7 @@
+$ sh receipts/evidence/step-1/expect-failure.sh python3 -m ci.gates.oracle --package tests/fixtures/oracle/row_target_mismatch/src/fix_row_target_mismatch --table tests/fixtures/oracle/row_target_mismatch/table.json --fixtures-root tests/fixtures/oracle/row_target_mismatch/fixtures
+O11_ROW_TARGET_MISMATCH: row mismatch:pass names builtins:str, but rule fix_row_target_mismatch.scorer:always_declared is declared by fix_row_target_mismatch.scorer:score
+O11_ROW_TARGET_MISMATCH: row mismatch:fail names builtins:str, but rule fix_row_target_mismatch.scorer:always_declared is declared by fix_row_target_mismatch.scorer:score
+O11_ROW_TARGET_MISMATCH: row mismatch:no_result names builtins:str, but rule fix_row_target_mismatch.scorer:always_declared is declared by fix_row_target_mismatch.scorer:score
+oracle: 3 row(s), 3 not ok, 3 finding(s)
+rejected as required: exit 1
+# exit: 0

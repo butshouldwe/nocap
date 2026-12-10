@@ -34,6 +34,7 @@ M4_EMPTY_REASON = "M4_EMPTY_REASON"
 M5_MUTANT_NOT_APPLICABLE = "M5_MUTANT_NOT_APPLICABLE"
 M6_BAD_SCHEMA = "M6_BAD_SCHEMA"
 M7_TOOL_FAILED = "M7_TOOL_FAILED"
+M8_UNKNOWN_STATUS = "M8_UNKNOWN_STATUS"
 
 
 @dataclass(frozen=True)
@@ -161,14 +162,53 @@ def scorer_files(pyproject: Path) -> list[Path]:
     return files
 
 
-def parse_survivors(results: str) -> list[str]:
-    """Read ``mutmut results`` output: one line per survivor, '<id>: survived'."""
-    survivors: list[str] = []
+@dataclass(frozen=True)
+class MutantResult:
+    """One ``mutmut results`` line: a mutant id and the status mutmut gave it."""
+
+    id: str
+    status: str
+
+
+def parse_results(results: str) -> list[MutantResult]:
+    """Read ``mutmut results`` output: one '<id>: <status>' line per mutant.
+
+    mutmut reports every mutant that is not killed, including ``no tests`` for
+    a mutant no test exercises. Reading only ``survived`` would drop those
+    silently, so every status is returned and judged by the caller.
+    """
+    parsed: list[MutantResult] = []
     for line in results.splitlines():
         entry, separator, status = line.partition(": ")
-        if separator and status.strip() == "survived":
-            survivors.append(entry.strip())
-    return survivors
+        if separator and entry.strip() and status.strip():
+            parsed.append(MutantResult(entry.strip(), status.strip()))
+    return parsed
+
+
+def parse_survivors(results: str) -> list[str]:
+    """Return only the ids mutmut marked ``survived``."""
+    return [entry.id for entry in parse_results(results) if entry.status == "survived"]
+
+
+def judge_results(results: list[MutantResult], equivalent: dict[str, str]) -> list[Finding]:
+    """Judge every reported status.
+
+    ``killed`` passes. ``survived`` passes only when ``equivalent.toml`` lists
+    it with a reason. Every other status, ``no tests`` included, is a finding:
+    a mutant no test exercises has not been judged by the suite at all, and a
+    status this gate does not recognise is a format the gate cannot vouch for.
+    """
+    survivors = [entry.id for entry in results if entry.status == "survived"]
+    findings = [
+        Finding(
+            M8_UNKNOWN_STATUS,
+            f"{entry.id}: mutmut status {entry.status!r} is not killed or survived",
+        )
+        for entry in results
+        if entry.status not in ("killed", "survived")
+    ]
+    findings.extend(judge_survivors(survivors, equivalent))
+    return findings
 
 
 def load_equivalent(path: Path) -> tuple[dict[str, str], list[Finding]]:
@@ -208,9 +248,14 @@ def judge_survivors(survivors: list[str], equivalent: dict[str, str]) -> list[Fi
 
 def check_tool(root: Path, pyproject: Path) -> tuple[list[Finding], dict[str, int]]:
     """Run mutmut, then judge its survivors. A repo with no scorer modules passes."""
+    if not pyproject.is_file():
+        return (
+            [Finding(M7_TOOL_FAILED, f"{pyproject} does not exist")],
+            {"files": 0, "survivors": 0, "untested": 0},
+        )
     files = scorer_files(pyproject)
     if not files:
-        return [], {"files": 0, "survivors": 0}
+        return [], {"files": 0, "survivors": 0, "untested": 0}
 
     run = subprocess.run(
         [sys.executable, "-m", "mutmut", "run"],
@@ -235,12 +280,14 @@ def check_tool(root: Path, pyproject: Path) -> tuple[list[Finding], dict[str, in
                     f"{run.stderr.strip() or results.stderr.strip()}",
                 )
             ],
-            {"files": 0, "survivors": 0},
+            {"files": 0, "survivors": 0, "untested": 0},
         )
     survivors = parse_survivors(results.stdout)
+    parsed = parse_results(results.stdout)
+    untested = sum(1 for entry in parsed if entry.status not in ("killed", "survived"))
     equivalent, findings = load_equivalent(root / "mutants" / "equivalent.toml")
-    findings.extend(judge_survivors(survivors, equivalent))
-    return findings, {"files": len(files), "survivors": len(survivors)}
+    findings.extend(judge_results(parsed, equivalent))
+    return findings, {"files": len(files), "survivors": len(survivors), "untested": untested}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -265,7 +312,10 @@ def main(argv: list[str] | None = None) -> int:
         summary = f"{counts['mutants']} mutant(s), {counts['survivors']} survivor(s)"
     else:
         findings, counts = check_tool(root, root / args.pyproject)
-        summary = f"{counts['files']} file(s), {counts['survivors']} survivor(s)"
+        summary = (
+            f"{counts['files']} file(s), {counts['survivors']} survivor(s), "
+            f"{counts['untested']} untested or unknown"
+        )
 
     if args.json:
         print(json.dumps({"findings": [f.as_dict() for f in findings], **counts}, sort_keys=True))

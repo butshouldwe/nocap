@@ -1,0 +1,5 @@
+$ sh receipts/evidence/step-1/expect-failure.sh python3 -m ci.gates.scope --file tests/fixtures/scope/module_env_from_import.py
+tests/fixtures/scope/module_env_from_import.py:7: S2_ENV_READ: reads NOCAP_TOKEN
+scope: 1 finding(s)
+rejected as required: exit 1
+# exit: 0

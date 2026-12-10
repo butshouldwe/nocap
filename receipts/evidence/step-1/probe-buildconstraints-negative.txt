@@ -1,0 +1,5 @@
+$ sh receipts/evidence/step-1/expect-failure.sh python3 -m ci.gates.buildconstraints --pyproject tests/fixtures/buildconstraints/unhashed/pyproject.toml --constraints tests/fixtures/buildconstraints/unhashed/build-constraints.txt
+B2_MISSING_HASH: hatchling has no sha256 hash in tests/fixtures/buildconstraints/unhashed/build-constraints.txt
+build constraints: 1 finding(s)
+rejected as required: exit 1
+# exit: 0

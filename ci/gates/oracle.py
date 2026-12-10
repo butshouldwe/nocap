@@ -15,6 +15,8 @@ The gate holds four things together:
 - every declared rule has a row for every outcome class (``pass``, ``fail``,
   ``no_result``);
 - every row names a rule that exists, and the file it names exists;
+- the row's scorer is the callable that declares the rule, so a row cannot
+  name a rule and then exercise some other function;
 - the scorer returns the row's expected outcome, and the fixture does not;
 - row ids are unique.
 
@@ -51,6 +53,7 @@ O7_FIXTURE_ERROR = "O7_FIXTURE_ERROR"
 O8_DUPLICATE_ROW = "O8_DUPLICATE_ROW"
 O9_SCORER_FAILED = "O9_SCORER_FAILED"
 O10_SCORER_WRONG = "O10_SCORER_WRONG"
+O11_ROW_TARGET_MISMATCH = "O11_ROW_TARGET_MISMATCH"
 
 _REPORT_VERSION = 1
 
@@ -201,20 +204,32 @@ def check(
         ok = True
         actual: str | None = None
         if row.rule in rules:
-            try:
-                scorer = _import_callable(row.scorer, package_parent)
-                actual = str(scorer(row.facts))
-            except Exception as error:
-                findings.append(Finding(O9_SCORER_FAILED, f"row {row.id}: {error}"))
+            target = rules[row.rule]
+            if row.scorer != target:
+                findings.append(
+                    Finding(
+                        O11_ROW_TARGET_MISMATCH,
+                        f"row {row.id} names {row.scorer}, but rule {row.rule} "
+                        f"is declared by {target}",
+                    )
+                )
                 ok = False
             else:
-                if actual != row.expected:
-                    findings.append(
-                        Finding(
-                            O10_SCORER_WRONG, f"row {row.id}: got {actual}, want {row.expected}"
-                        )
-                    )
+                try:
+                    scorer = _import_callable(row.scorer, package_parent)
+                    actual = str(scorer(row.facts))
+                except Exception as error:
+                    findings.append(Finding(O9_SCORER_FAILED, f"row {row.id}: {error}"))
                     ok = False
+                else:
+                    if actual != row.expected:
+                        findings.append(
+                            Finding(
+                                O10_SCORER_WRONG,
+                                f"row {row.id}: got {actual}, want {row.expected}",
+                            )
+                        )
+                        ok = False
 
         fixture = (
             fixtures_root / row.fixture

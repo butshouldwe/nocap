@@ -35,6 +35,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
+      # A repository setting, not a workflow guard: the environment must exist
+      # with a required reviewer before this workflow is enabled. This file
+      # cannot create or verify it; the receipt names the readback command.
       name: release
       url: https://github.com/butshouldwe/nocap/releases/tag/v${{ inputs.version }}
     env:
@@ -70,8 +73,11 @@ jobs:
           EOF
           echo "/tmp/uv" >> "$GITHUB_PATH"
 
-      - name: Sync (locked)
-        run: uv sync --locked --python 3.11
+      - name: Sync (locked, no project build)
+        # The project is not needed in the environment: the version check reads
+        # files and `uv build` builds from the source tree. Skipping the local
+        # build keeps the only build in this job the hash-verified one below.
+        run: uv sync --locked --python 3.11 --no-install-project
 
       - name: Refuse a version that is not the source version
         run: |
@@ -91,9 +97,11 @@ jobs:
           fi
 
       - name: Build wheel and sdist from the lock
+        # --require-hashes makes the builder and its dependencies resolve only
+        # from build-constraints.txt at the pinned sha256 values.
         run: |
           set -euo pipefail
-          uv build --out-dir dist
+          uv build --out-dir dist --build-constraint build-constraints.txt --require-hashes
           ls dist
           test -f "dist/nocap-${VERSION}-py3-none-any.whl"
           test -f "dist/nocap-${VERSION}.tar.gz"

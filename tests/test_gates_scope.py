@@ -13,6 +13,7 @@ from ci.gates.scope import (
     S2_NETWORK_IMPORT,
     S3_THIRD_PARTY_IMPORT,
     S4_UNDECLARED_KIND,
+    S5_UNSUPPORTED_IMPORT,
     check_source,
     check_tree,
 )
@@ -25,6 +26,11 @@ CASES: dict[str, set[str]] = {
     "runner_network_import.py": {S2_NETWORK_IMPORT},
     "module_env_read.py": {S2_ENV_READ},
     "module_env_dynamic.py": {S2_ENV_READ},
+    "module_env_from_import.py": {S2_ENV_READ},
+    "module_env_from_import_alias.py": {S2_ENV_READ},
+    "module_env_import_alias.py": {S2_ENV_READ},
+    "module_env_getenv_alias.py": {S2_ENV_READ},
+    "module_env_star_import.py": {S5_UNSUPPORTED_IMPORT},
     "module_third_party.py": {S3_THIRD_PARTY_IMPORT},
     "module_no_kind.py": {S4_UNDECLARED_KIND},
 }
@@ -54,3 +60,22 @@ def test_real_package_passes() -> None:
 def test_allowlist_admits_a_declared_name() -> None:
     source = 'MODULE_KIND = "runner"\nimport os\nTOKEN = os.environ["DECLARED"]\n'
     assert check_source(source, "runner.py", env_allowlist=frozenset({"DECLARED"})) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'MODULE_KIND = "runner"\nfrom os import environ\nTOKEN = environ["DECLARED"]\n',
+        'MODULE_KIND = "runner"\nfrom os import environ as env\nTOKEN = env["DECLARED"]\n',
+        'MODULE_KIND = "runner"\nimport os as o\nTOKEN = o.environ["DECLARED"]\n',
+        'MODULE_KIND = "runner"\nfrom os import getenv as g\nTOKEN = g("DECLARED")\n',
+    ],
+)
+def test_allowlist_admits_a_declared_name_through_an_imported_binding(source: str) -> None:
+    assert check_source(source, "runner.py", env_allowlist=frozenset({"DECLARED"})) == []
+
+
+def test_dynamic_attribute_lookup_is_an_env_read() -> None:
+    source = 'MODULE_KIND = "runner"\nimport os\nTOKEN = getattr(os, "environ")["X"]\n'
+    findings = check_source(source, "runner.py")
+    assert [finding.code for finding in findings] == [S2_ENV_READ]

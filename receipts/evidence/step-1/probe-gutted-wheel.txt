@@ -1,0 +1,4 @@
+$ sh receipts/evidence/step-1/probe-gutted-wheel.sh
+install proof FAILED: wheel target .gate-probe/gutted.whl does not provide nocap: No module named 'nocap'
+gutted wheel rejected as required
+# exit: 0

@@ -42,7 +42,7 @@ if ! "$PYTHON" -m pip --version >/dev/null 2>&1; then
 fi
 
 rm -rf "$DIST"
-uv build --out-dir "$DIST" >/dev/null
+uv build --out-dir "$DIST" --build-constraint build-constraints.txt --require-hashes >/dev/null
 
 wheel="$(ls "$DIST"/nocap-*.whl)"
 sdist="$(ls "$DIST"/nocap-*.tar.gz)"
@@ -65,22 +65,11 @@ printf 'nocap @ file://%s --hash=sha256:%s\n' "$wheel_abs" "$hash" >"$WORK/pins.
 "$PYTHON" -m pip install --quiet --disable-pip-version-check --no-deps \
     --only-binary=:all: --require-hashes --no-cache-dir \
     --target "$WORK/site" -r "$WORK/pins.txt"
-"$PYTHON" - "$WORK/site" "$version" <<'PY'
-import sys
-
-sys.path.insert(0, sys.argv[1])
-import nocap
-
-assert nocap.__version__ == sys.argv[2], (nocap.__version__, sys.argv[2])
-PY
-
-PYTHONPATH="$wheel_abs" "$PYTHON" - "$version" <<'PY'
-import sys
-
-import nocap
-
-assert nocap.__version__ == sys.argv[1], (nocap.__version__, sys.argv[1])
-PY
+# -I -S: no PYTHONPATH, no user site, no site-packages. Without it the
+# editable environment that `uv sync` installed can supply `nocap` even when
+# the wheel does not, and both checks below would pass on a gutted wheel.
+"$PYTHON" -I -S ci/install_check.py site "$WORK/site" "$version"
+"$PYTHON" -I -S ci/install_check.py wheel "$wheel_abs" "$version"
 echo "install proof: installed and zip-imported nocap $version"
 
 bad="$(python3 - "$hash" <<'PY'

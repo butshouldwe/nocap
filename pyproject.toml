@@ -60,3 +60,20 @@ also_copy = ["src"]
 # mutmut's working directory. The declaration files live in `mutants/`, which
 # is reviewed as code, so the tool must not write there.
 mutants_dir = ".mutmut"
+
+[tool.uv]
+# ADR-072 D4: a release build runs with the release token available, so the
+# builder is pinned. These exact pins are recorded in uv.lock and are the only
+# source `uv lock`/`uv sync` resolve the build backend from. `uv build` adds
+# the hashes from build-constraints.txt (`--build-constraint ...
+# --require-hashes`), and the release workflow syncs with
+# `--no-install-project`, so the only build it runs is the hash-verified one.
+# tests/test_build_constraints.py fails when the pins and the file disagree.
+build-constraint-dependencies = [
+    "hatchling==1.33.0",
+    "packaging==26.4",
+    "pathspec==1.1.1",
+    "pluggy==1.7.0",
+    "tomlkit==0.15.3",
+    "trove-classifiers==2026.9.21.13",
+]

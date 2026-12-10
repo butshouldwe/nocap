@@ -15,10 +15,19 @@ Four checks, each with a fixture under ``tests/fixtures/scope`` that breaks it:
     Any module imports a package outside the standard library.
 ``S4_UNDECLARED_KIND``
     A module does not declare ``MODULE_KIND`` as ``scorer`` or ``runner``.
+``S5_UNSUPPORTED_IMPORT``
+    A module imports ``os`` with a form whose bindings cannot be resolved
+    (``from os import *``); the environment allowlist would be bypassed.
 
 The check reads source; it never imports the module. ``tests/test_gates_scope.py``
 runs every fixture and asserts the exact finding code, so a check that stops
 catching one of them fails the suite.
+
+Imported bindings are resolved before env reads are judged: ``os``, ``os``
+aliases, ``from os import environ`` (with or without an alias) and ``from os
+import getenv`` (with or without an alias) all resolve to the same read
+checks. A form this check cannot resolve is rejected as
+``S5_UNSUPPORTED_IMPORT`` rather than passed.
 """
 
 from __future__ import annotations
@@ -47,8 +56,15 @@ S2_NETWORK_IMPORT = "S2_NETWORK_IMPORT"
 S2_ENV_READ = "S2_ENV_READ"
 S3_THIRD_PARTY_IMPORT = "S3_THIRD_PARTY_IMPORT"
 S4_UNDECLARED_KIND = "S4_UNDECLARED_KIND"
+S5_UNSUPPORTED_IMPORT = "S5_UNSUPPORTED_IMPORT"
 
 STDLIB = frozenset(sys.stdlib_module_names)
+
+# ``os`` is the one module whose environment bindings the gate resolves. A
+# module that imports it under another name, or imports ``environ``/``getenv``
+# directly, reads the same environment and gets the same allowlist check.
+OS_MODULE = "os"
+OS_ENV_ATTRIBUTES = frozenset({"environ", "getenv"})
 
 
 @dataclass(frozen=True)
@@ -93,36 +109,105 @@ def _is_open_call(node: ast.Call) -> bool:
     return isinstance(func, ast.Name) and func.id == "open"
 
 
-def _env_reads(tree: ast.Module) -> list[tuple[str | None, int]]:
-    """Return (variable name or None when dynamic, line) for every env read."""
-    reads: list[tuple[str | None, int]] = []
+@dataclass(frozen=True)
+class _EnvBindings:
+    """Local names bound to the os module, ``os.environ`` and ``os.getenv``."""
+
+    os_modules: frozenset[str]
+    environ_objects: frozenset[str]
+    getenv_callables: frozenset[str]
+
+
+def _env_bindings(tree: ast.Module) -> tuple[_EnvBindings, list[tuple[int, str]]]:
+    """Resolve imported environment bindings.
+
+    Returns the bindings and an explicit finding for each import form the
+    resolver cannot follow. ``from os import *`` is rejected: it binds
+    ``environ`` without a name the resolver can see, so the allowlist would be
+    bypassed.
+    """
+    os_modules: set[str] = set()
+    environ_objects: set[str] = set()
+    getenv_callables: set[str] = set()
+    unresolved: list[tuple[int, str]] = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.Subscript) and _is_os_environ(node.value):
-            reads.append((_literal_key(node.slice), node.lineno))
-        elif (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "get"
-            and _is_os_environ(node.func.value)
-        ) or (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "getenv"
-            and isinstance(node.func.value, ast.Name)
-            and node.func.value.id == "os"
-        ):
-            key = node.args[0] if node.args else None
-            reads.append((_literal_key(key), node.lineno))
-    return reads
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == OS_MODULE:
+                    os_modules.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == OS_MODULE:
+            for alias in node.names:
+                local = alias.asname or alias.name
+                if alias.name == "*":
+                    unresolved.append((node.lineno, "from os import * hides environment bindings"))
+                elif alias.name == "environ":
+                    environ_objects.add(local)
+                elif alias.name == "getenv":
+                    getenv_callables.add(local)
+    return (
+        _EnvBindings(
+            os_modules=frozenset(os_modules),
+            environ_objects=frozenset(environ_objects),
+            getenv_callables=frozenset(getenv_callables),
+        ),
+        unresolved,
+    )
 
 
-def _is_os_environ(node: ast.expr) -> bool:
+def _is_os_module(node: ast.expr, bindings: _EnvBindings) -> bool:
+    return isinstance(node, ast.Name) and node.id in bindings.os_modules
+
+
+def _is_environ_object(node: ast.expr, bindings: _EnvBindings) -> bool:
+    if isinstance(node, ast.Name) and node.id in bindings.environ_objects:
+        return True
     return (
         isinstance(node, ast.Attribute)
         and node.attr == "environ"
-        and isinstance(node.value, ast.Name)
-        and node.value.id == "os"
+        and _is_os_module(node.value, bindings)
     )
+
+
+def _is_getenv_callable(node: ast.expr, bindings: _EnvBindings) -> bool:
+    if isinstance(node, ast.Name) and node.id in bindings.getenv_callables:
+        return True
+    return (
+        isinstance(node, ast.Attribute)
+        and node.attr == "getenv"
+        and _is_os_module(node.value, bindings)
+    )
+
+
+def _env_reads(tree: ast.Module, bindings: _EnvBindings) -> list[tuple[str | None, int]]:
+    """Return (variable name or None when dynamic, line) for every env read.
+
+    Every import form that resolves to ``os.environ`` or ``os.getenv`` is
+    judged here, so an alias cannot route around the allowlist.
+    """
+    reads: list[tuple[str | None, int]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Subscript) and _is_environ_object(node.value, bindings):
+            reads.append((_literal_key(node.slice), node.lineno))
+        elif isinstance(node, ast.Call):
+            func = node.func
+            if (
+                isinstance(func, ast.Attribute)
+                and func.attr == "get"
+                and _is_environ_object(func.value, bindings)
+            ) or _is_getenv_callable(func, bindings):
+                reads.append((_literal_key(node.args[0] if node.args else None), node.lineno))
+            elif (
+                isinstance(func, ast.Name)
+                and func.id == "getattr"
+                and len(node.args) >= 2
+                and _is_os_module(node.args[0], bindings)
+            ):
+                # getattr(os, "environ") hides the attribute name from the
+                # resolver; treat it as a dynamic read, never as no read.
+                name = _literal_key(node.args[1])
+                if name is None or name in OS_ENV_ATTRIBUTES:
+                    reads.append((None, node.lineno))
+    return reads
 
 
 def _literal_key(node: ast.expr | None) -> str | None:
@@ -158,7 +243,11 @@ def check_source(
             if isinstance(node, ast.Call) and _is_open_call(node):
                 findings.append(Finding(S1_OPEN_CALL, path, node.lineno, "scorer calls open()"))
 
-    for name, line in _env_reads(tree):
+    bindings, unresolved = _env_bindings(tree)
+    for line, detail in unresolved:
+        findings.append(Finding(S5_UNSUPPORTED_IMPORT, path, line, detail))
+
+    for name, line in _env_reads(tree, bindings):
         if name is None:
             findings.append(Finding(S2_ENV_READ, path, line, "dynamic environment read"))
         elif name not in env_allowlist:

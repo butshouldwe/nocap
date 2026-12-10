@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -11,10 +12,14 @@ from ci.gates.mutation import (
     M2_UNLISTED_SURVIVOR,
     M3_STALE_EQUIVALENT,
     M4_EMPTY_REASON,
+    M8_UNKNOWN_STATUS,
+    MutantResult,
     check_declared,
     check_tool,
+    judge_results,
     judge_survivors,
     load_declared,
+    parse_results,
     parse_survivors,
     scorer_files,
 )
@@ -115,3 +120,36 @@ def test_tool_gate_runs_mutmut_and_names_survivors(tmp_path: Path) -> None:
         + "\n"
     )
     assert check_tool(tmp_path, tmp_path / "pyproject.toml")[0] == []
+
+
+def test_parse_results_keeps_untested_mutants() -> None:
+    parsed = parse_results(
+        "mp.x__mutmut_1: survived\nmp.y__mutmut_2: no tests\nmp.z__mutmut_3: killed\n"
+    )
+    assert [entry.id for entry in parsed] == [
+        "mp.x__mutmut_1",
+        "mp.y__mutmut_2",
+        "mp.z__mutmut_3",
+    ]
+    assert [entry.status for entry in parsed] == ["survived", "no tests", "killed"]
+
+
+def test_tool_gate_rejects_an_untested_mutant() -> None:
+    findings = judge_results([MutantResult("mp.y__mutmut_2", "no tests")], {})
+    assert [finding.code for finding in findings] == [M8_UNKNOWN_STATUS]
+    assert "no tests" in findings[0].detail
+
+
+def test_tool_gate_rejects_an_unrecognised_status() -> None:
+    findings = judge_results([MutantResult("mp.y__mutmut_2", "timed out")], {})
+    assert [finding.code for finding in findings] == [M8_UNKNOWN_STATUS]
+
+
+@pytest.mark.slow
+def test_tool_gate_fails_when_a_function_has_no_tests(tmp_path: Path) -> None:
+    root = tmp_path / "untested"
+    shutil.copytree(FIXTURES / "untested", root)
+
+    findings, counts = check_tool(root, root / "pyproject.toml")
+    assert M8_UNKNOWN_STATUS in {finding.code for finding in findings}, findings
+    assert counts["untested"] >= 1
