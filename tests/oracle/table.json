@@ -1,4 +1,581 @@
 {
-  "schema": 1,
-  "rows": []
+  "rows": [
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C01.py",
+      "fixture_expected": "fail",
+      "id": "C01",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "import subprocess\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent.parent / \"scripts\" / \"tool.py\"\n\n\ndef test_pass():\n    out = subprocess.run([sys.executable, str(TOOL)], input=\"{}\", capture_output=True, text=True)\n    assert out.returncode in (0, 1)\n",
+        "encoding": "text",
+        "kind": "test",
+        "rebind": [],
+        "source": "import subprocess\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent.parent / \"scripts\" / \"tool.py\"\n\n\ndef test_pass():\n    out = subprocess.run([sys.executable, str(TOOL)], input=\"{}\", capture_output=True, text=True)\n    assert out.returncode in (0, 1)\n"
+      },
+      "fixture": "movecheck/C02.py",
+      "fixture_expected": "fail",
+      "id": "C02",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport os\nimport sys\nfrom pathlib import Path as Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C03.py",
+      "fixture_expected": "fail",
+      "id": "C03",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report: str, strict: bool = False) -> int:\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main() -> int:\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C04.py",
+      "fixture_expected": "fail",
+      "id": "C04",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report: str, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report: bytes, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C05.py",
+      "fixture_expected": "fail",
+      "id": "C05",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT: int = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C06.py",
+      "fixture_expected": "fail",
+      "id": "C06",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed: int = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C07.py",
+      "fixture_expected": "fail",
+      "id": "C07",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get('ok'))\n\n    passed = count(data['items'])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(\n        sys.stdin.read(),\n    )\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C08.py",
+      "fixture_expected": "fail",
+      "id": "C08",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"nocap\" / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [
+          "TOOL"
+        ],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C09.py",
+      "fixture_expected": "fail",
+      "id": "C09",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    # count the passing items\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C10.py",
+      "fixture_expected": "fail",
+      "id": "C10",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\nmode: str\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C11.py",
+      "fixture_expected": "fail",
+      "id": "C11",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"pass\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C20.py",
+      "fixture_expected": "pass",
+      "id": "C20",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when every item passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C21.py",
+      "fixture_expected": "pass",
+      "id": "C21",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    passed += 1\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C22.py",
+      "fixture_expected": "pass",
+      "id": "C22",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C23.py",
+      "fixture_expected": "pass",
+      "id": "C23",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nSTRICT = True\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\nSTRICT = True\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C24.py",
+      "fixture_expected": "pass",
+      "id": "C24",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"nocap\" / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C25.py",
+      "fixture_expected": "pass",
+      "id": "C25",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    score: int = 0\n    weight: float = 1.0\n    note = \"plain\"\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    score: int = 0\n    note = \"plain\"\n"
+      },
+      "fixture": "movecheck/C26.py",
+      "fixture_expected": "pass",
+      "id": "C26",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    note = \"plain\"\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    score: int = 0\n    note = \"plain\"\n"
+      },
+      "fixture": "movecheck/C27.py",
+      "fixture_expected": "pass",
+      "id": "C27",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    score: int = 0\n    note = \"plain\"\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    score = 0\n    note = \"plain\"\n"
+      },
+      "fixture": "movecheck/C28.py",
+      "fixture_expected": "pass",
+      "id": "C28",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "x = 7\n\n\ndef read():\n    x: int\n    return x + 1\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "x = 7\n\n\ndef read():\n    return x + 1\n"
+      },
+      "fixture": "movecheck/C29.py",
+      "fixture_expected": "pass",
+      "id": "C29",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "x = 7\n\n\ndef read():\n    if False:\n        x: int\n    return x + 1\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "x = 7\n\n\ndef read():\n    return x + 1\n"
+      },
+      "fixture": "movecheck/C35.py",
+      "fixture_expected": "pass",
+      "id": "C35",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report: str, strict: bool = True):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report: str, strict: bool = False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C30.py",
+      "fixture_expected": "pass",
+      "id": "C30",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import functools\n\n\ndef limit():\n    return 3\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import functools\n\n\n@functools.cache\ndef limit():\n    return 3\n"
+      },
+      "fixture": "movecheck/C31.py",
+      "fixture_expected": "pass",
+      "id": "C31",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "def load():\n    import json\n\n    return json.loads(\"[2]\")\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "def load():\n    import json\n\n    return json.loads(\"[1]\")\n"
+      },
+      "fixture": "movecheck/C32.py",
+      "fixture_expected": "pass",
+      "id": "C32",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\nOTHER = 2\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [
+          "TOOL"
+        ],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\nOTHER = 1\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C33.py",
+      "fixture_expected": "pass",
+      "id": "C33",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "from pathlib import Path\n\n\ndef tool():\n    TOOL = Path(\"nocap\") / \"tool.py\"\n    return TOOL\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [
+          "TOOL"
+        ],
+        "source": "from pathlib import Path\n\n\ndef tool():\n    TOOL = Path(\"scripts\") / \"tool.py\"\n    return TOOL\n"
+      },
+      "fixture": "movecheck/C34.py",
+      "fixture_expected": "pass",
+      "id": "C34",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "no_result",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main(:\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C40.py",
+      "fixture_expected": "pass",
+      "id": "C40",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "no_result",
+      "facts": {
+        "destination": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main():\n    return judge(sys.stdin.read())\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "\"\"\"Tool that judges a report.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nTOOL = Path(__file__).parent / \"tool.py\"\nLIMIT = 3\n\n\ndef judge(report, strict=False):\n    \"\"\"Return 0 when the report passes.\"\"\"\n    data = json.loads(report)\n\n    def count(items):\n        return sum(1 for item in items if item.get(\"ok\"))\n\n    passed = count(data[\"items\"])\n    if strict and passed < LIMIT:\n        return 1\n    return 0\n\n\ndef main(:\n    return judge(sys.stdin.read())\n"
+      },
+      "fixture": "movecheck/C41.py",
+      "fixture_expected": "pass",
+      "id": "C41",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "YWxwaGEKYmV0YQo=",
+        "encoding": "base64",
+        "kind": "data",
+        "rebind": [],
+        "source": "YWxwaGEKYmV0YQo="
+      },
+      "fixture": "movecheck/C42.py",
+      "fixture_expected": "fail",
+      "id": "C42",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "YWxwaGEKYmV0YSAK",
+        "encoding": "base64",
+        "kind": "data",
+        "rebind": [],
+        "source": "YWxwaGEKYmV0YQo="
+      },
+      "fixture": "movecheck/C43.py",
+      "fixture_expected": "pass",
+      "id": "C43",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    if True:\n        score = 0\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    if True:\n        score: int = 0\n"
+      },
+      "fixture": "movecheck/C50.py",
+      "fixture_expected": "pass",
+      "id": "C50",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    try:\n        score: int\n        pass\n    except Exception:\n        pass\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    try:\n        pass\n    except Exception:\n        pass\n"
+      },
+      "fixture": "movecheck/C51.py",
+      "fixture_expected": "pass",
+      "id": "C51",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import contextlib\nimport dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    with contextlib.nullcontext():\n        score = 0\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import contextlib\nimport dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    with contextlib.nullcontext():\n        score: int = 0\n"
+      },
+      "fixture": "movecheck/C52.py",
+      "fixture_expected": "pass",
+      "id": "C52",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    for _ in range(1):\n        score = 0\n    del _\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    for _ in range(1):\n        score: int = 0\n    del _\n"
+      },
+      "fixture": "movecheck/C55.py",
+      "fixture_expected": "pass",
+      "id": "C55",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n\n    def total(self):\n        extra: int = 1\n        return len(self.name) + extra\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n\n    def total(self):\n        extra = 1\n        return len(self.name) + extra\n"
+      },
+      "fixture": "movecheck/C53.py",
+      "fixture_expected": "fail",
+      "id": "C53",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "pass",
+      "facts": {
+        "destination": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    if True:\n\n        def total(self):\n            extra: int = 1\n            return len(self.name) + extra\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\n@dataclasses.dataclass\nclass Row:\n    name: str\n    if True:\n\n        def total(self):\n            extra = 1\n            return len(self.name) + extra\n"
+      },
+      "fixture": "movecheck/C56.py",
+      "fixture_expected": "fail",
+      "id": "C56",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    },
+    {
+      "expected": "fail",
+      "facts": {
+        "destination": "import dataclasses\n\n\nclass Outer:\n    if True:\n\n        @dataclasses.dataclass\n        class Row:\n            name: str\n            score = 0\n",
+        "encoding": "text",
+        "kind": "module",
+        "rebind": [],
+        "source": "import dataclasses\n\n\nclass Outer:\n    if True:\n\n        @dataclasses.dataclass\n        class Row:\n            name: str\n            score: int = 0\n"
+      },
+      "fixture": "movecheck/C54.py",
+      "fixture_expected": "pass",
+      "id": "C54",
+      "rule": "nocap.movecheck.scorer:movecheck.compare",
+      "scorer": "nocap.movecheck.scorer:score"
+    }
+  ],
+  "schema": 1
 }

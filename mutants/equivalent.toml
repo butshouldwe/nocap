@@ -2,5 +2,28 @@ schema = 1
 
 # A survivor of the mutmut gate fails unless it is listed here with a reason.
 # An entry that is no longer a survivor fails as stale, so this file cannot
-# accumulate. It is reviewed as code. Step 0 has no scorer modules.
-equivalent = []
+# accumulate. It is reviewed as code. Each reason names why the mutant cannot
+# change the three-value verdict the compare layer returns.
+equivalent = [
+  { id = "nocap.movecheck.scorer.x__module_values__mutmut_2", reason = "the loop default is overwritten for every assignment, and on any other statement the target is not an ast.Name, so no value is recorded either way" },
+  { id = "nocap.movecheck.scorer.x__module_values__mutmut_3", reason = "the loop default is overwritten for every assignment, and on any other statement the target is not an ast.Name, so no value is recorded either way" },
+  { id = "nocap.movecheck.scorer.x__normalise__mutmut_2", reason = "the direct flag only changes how an annotated assignment in class scope is treated; at module scope the annotation is always free" },
+  { id = "nocap.movecheck.scorer.x__clean_body__mutmut_3", reason = "the branch is reachable only after a mutant stops import removal; the production switch always removes the import and continues" },
+  { id = "nocap.movecheck.scorer.x__clean_annotation__mutmut_1", reason = "kept is overwritten in class and function scope; at module scope None and False both drop or convert the annotation" },
+  { id = "nocap.movecheck.scorer.x__clean_rebind__mutmut_9", reason = "the replacement value only has to match on both sides; None and the marker constant serve equally" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_2", reason = "with the method-scope switch off, the added conjunct is False and the child scope is unchanged" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_5", reason = "with the method-scope switch off, the rewritten comparison is still False and the child scope is unchanged" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_7", reason = "a function body's direct flag only matters in class scope; every class definition resets it" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_9", reason = "a class body's direct flag is ignored while class scope is judged anywhere in the body (the accepted B1 rule)" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_11", reason = "nested statement bodies inherit the class rule, so direct True and False judge the same annotation" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_13", reason = "handler bodies are judged at their enclosing scope; the direct flag only matters to class scope, where the class rule already keeps the annotation" },
+  { id = "nocap.movecheck.scorer.x__clean_children__mutmut_15", reason = "match-case bodies are judged at their enclosing scope; the direct flag only matters to class scope, where the class rule already keeps the annotation" },
+  { id = "nocap.movecheck.scorer.x__clean_function_annotations__mutmut_6", reason = "reached only when a mutant turns default stripping on; production keeps every default value" },
+  { id = "nocap.movecheck.scorer.x__clean_function_annotations__mutmut_7", reason = "reached only when a mutant turns default stripping on; production keeps every default value" },
+  { id = "nocap.movecheck.scorer.x__clean_function_annotations__mutmut_8", reason = "reached only when a mutant turns default stripping on; production keeps every default value" },
+  { id = "nocap.movecheck.scorer.x__first_difference__mutmut_4", reason = "both compared nodes have the same type, so an ast field is a list on both sides or on neither" },
+  { id = "nocap.movecheck.scorer.x__first_difference__mutmut_7", reason = "both compared nodes have the same type, so an ast field is a node on both sides or on neither" },
+  { id = "nocap.movecheck.scorer.x__first_list_difference__mutmut_2", reason = "the lists come from one ast field on two same-typed nodes, so their elements are ast nodes on both sides or on neither" },
+  { id = "nocap.movecheck.scorer.x__dump__mutmut_1", reason = "this helper runs only after the top-level trees already differ; the verdict is fixed before it, so only the diagnostic line can move" },
+  { id = "nocap.movecheck.scorer.x__read_facts__mutmut_10", reason = "an invalid kind is no_result in compare, and an invalid encoding makes decode return None; either way the row is no result" },
+]

@@ -1,10 +1,10 @@
 """nocap: verdicts on evidence.
 
-Step 0 of ADR-072: the package is empty on purpose. The D1 scope checks, the
-oracle-table gate, the mutation gates, the install proof and the release
-workflow are all wired and green before the first scorer arrives (step 1).
+Version 0.0.1 ships ``nocap.movecheck``, the comparison layer of the move
+check: it compares a destination file with its source and returns pass, fail or
+no result. The Git and wheel reads that feed it are a runner and land later.
 """
 
-__version__ = "0.0.0"
+__version__ = "0.0.1"
 
 __all__ = ["__version__"]
