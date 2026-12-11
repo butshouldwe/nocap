@@ -1,6 +1,13 @@
 schema = 1
 
-# Declared mutants revert one scorer rule each. A named oracle row must fail,
-# or the gate reports M1_DECLARED_MUTANT_SURVIVED. Step 0 has no scorer modules,
-# so the list is empty on purpose; step 1 adds the first entries.
-mutant = []
+# Declared mutants revert one rule of the compare layer. A named oracle row must
+# fail, or the gate reports M1_DECLARED_MUTANT_SURVIVED. The judge is the frozen
+# oracle table until the first release.
+mutant = [
+  { id = "stop-removing-imports", module = "src/nocap/movecheck/scorer.py", find = "_STRIP_IMPORTS = True", replace = "_STRIP_IMPORTS = False", killed_by = "C03" },
+  { id = "drop-import-holding-body", module = "src/nocap/movecheck/scorer.py", find = "            if _STRIP_IMPORTS:\n                continue", replace = "            if _STRIP_IMPORTS:\n                return []", killed_by = "C32" },
+  { id = "strip-defaults-with-annotations", module = "src/nocap/movecheck/scorer.py", find = "_KEEP_DEFAULT_VALUES = True", replace = "_KEEP_DEFAULT_VALUES = False", killed_by = "C30" },
+  { id = "accept-any-rebind-name", module = "src/nocap/movecheck/scorer.py", find = "_REBIND_ANY_NAME = False", replace = "_REBIND_ANY_NAME = True", killed_by = "C33" },
+  { id = "f3-direct", module = "src/nocap/movecheck/scorer.py", find = "_CLASS_SCOPE_ANYWHERE = True", replace = "_CLASS_SCOPE_ANYWHERE = False", killed_by = "C50" },
+  { id = "f3-overreach", module = "src/nocap/movecheck/scorer.py", find = "_METHOD_SCOPE_IS_CLASS = False", replace = "_METHOD_SCOPE_IS_CLASS = True", killed_by = "C53" },
+]

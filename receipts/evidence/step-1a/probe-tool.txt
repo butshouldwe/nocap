@@ -1,0 +1,3 @@
+$ uv run python -m ci.gates.mutation --tool
+mutation: 1 file(s), 21 survivor(s), 0 untested or unknown
+# exit: 0

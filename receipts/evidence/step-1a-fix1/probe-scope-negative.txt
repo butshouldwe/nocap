@@ -1,0 +1,4 @@
+$ uv run python -m ci.gates.scope --file tests/fixtures/scope/module_env_read.py
+tests/fixtures/scope/module_env_read.py:7: S2_ENV_READ: reads NOCAP_TOKEN
+scope: 1 finding(s)
+# exit: 1

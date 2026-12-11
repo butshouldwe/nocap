@@ -71,8 +71,8 @@ def test_equivalent_entry_needs_a_reason(tmp_path: Path) -> None:
     assert [finding.code for finding in findings] == [M4_EMPTY_REASON]
 
 
-def test_real_package_has_no_scorer_modules_yet() -> None:
-    assert scorer_files(Path("pyproject.toml")) == []
+def test_real_package_scorer_modules() -> None:
+    assert scorer_files(Path("pyproject.toml")) == [Path("src/nocap/movecheck/scorer.py")]
 
 
 MUTMUT_PROJECT = """\

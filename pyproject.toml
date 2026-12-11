@@ -1,6 +1,6 @@
 [project]
 name = "nocap"
-version = "0.0.0"
+version = "0.0.1"
 description = "Verdicts on evidence: typed, dependency-free scorers and predicates."
 readme = "README.md"
 license = "MIT"
@@ -52,11 +52,32 @@ extend-exclude = ["tests/fixtures", "receipts"]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
 # mutmut 3.10: source_paths and pytest_add_cli_args_test_selection replace the
-# deprecated paths_to_mutate and tests_dir keys.
+# deprecated paths_to_mutate and tests_dir keys. Only the scorer module is
+# mutated; the package `__init__` files carry no rule. `also_copy` brings the
+# gate code and the files the test suite reads into mutmut's sandbox, because
+# the suite imports `ci` and `bench` from the repository root.
 [tool.mutmut]
-source_paths = ["src/nocap"]
-pytest_add_cli_args_test_selection = ["tests"]
-also_copy = ["src"]
+source_paths = ["src/nocap/movecheck/scorer.py"]
+# mutmut instruments the source with its own runtime import, so the scope gate
+# cannot pass inside the mutation sandbox. The gate runs in every CI verify job;
+# the mutation run selects the tests that judge the scorer.
+pytest_add_cli_args_test_selection = [
+  "tests",
+  "--ignore=tests/test_gates_scope.py",
+  "--ignore=tests/test_movecheck_manifest.py",
+]
+also_copy = ["src", "ci", "bench", "build-constraints.txt", "pyproject.toml"]
+# The verdict is a rule; the free-text detail is not. String mutants only
+# rewrite diagnostic text, and removing an argument from a call is a crash
+# rather than a reverted rule. The semantic mutants (operators, names,
+# numbers, assignments, keywords and conditionals) stay on.
+disable_mutation_types = [
+  "argument.removal",
+  "string.lower",
+  "string.method.swap",
+  "string.upper",
+  "string.wrap",
+]
 # mutmut's working directory. The declaration files live in `mutants/`, which
 # is reviewed as code, so the tool must not write there.
 mutants_dir = ".mutmut"

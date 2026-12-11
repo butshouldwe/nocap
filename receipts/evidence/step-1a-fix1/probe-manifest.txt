@@ -1,0 +1,4 @@
+$ uv run pytest -q -p no:cacheprovider tests/test_movecheck_manifest.py -k "not wheel_member"
+...                                                                      [100%]
+3 passed, 1 deselected in 0.01s
+# exit: 0

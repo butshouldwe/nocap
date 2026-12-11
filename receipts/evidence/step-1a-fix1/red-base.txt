@@ -1,0 +1,54 @@
+# base 01c2220, new tests copied in, base source and base manifest
+# the three comment-1 tests pass: production already returns fail/no_result
+# the manifest and rebind fixes are red
+$ cd base-checkout && PYTHONPATH=src python -m pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py::test_optional_ast_field_none_on_one_side_is_a_difference tests/test_movecheck_oracle.py::test_optional_ast_list_item_none_on_one_side_is_a_difference tests/test_movecheck_oracle.py::test_a_kind_that_cannot_be_hashed_is_no_result tests/test_movecheck_manifest.py::test_manifest_covers_every_shipped_wheel_member tests/test_movecheck_oracle.py::test_transcript_names_a_rebind_under_a_module_level_if tests/test_movecheck_oracle.py::test_transcript_names_every_repeated_rebind_value
+...FFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_manifest_covers_every_shipped_wheel_member ________________
+
+tmp_path = PosixPath('tmp_path
+
+    def test_manifest_covers_every_shipped_wheel_member(tmp_path: Path) -> None:
+        # The inventory is judged against the wheel the build actually ships, so a
+        # file the build adds without a manifest entry fails here. The manifest
+        # itself is the inventory and is not one of its own entries.
+        destinations = {str(entry["destination"]) for entry in _entries()}
+        shipped = _wheel_member_sources(tmp_path)
+        shipped.discard(MANIFEST.relative_to(ROOT).as_posix())
+>       assert sorted(shipped - destinations) == []
+E       AssertionError: assert ['src/nocap/py.typed'] == []
+E         
+E         Left contains one more item: 'src/nocap/py.typed'
+E         Use -v to get more diff
+
+tests/test_movecheck_manifest.py:96: AssertionError
+____________ test_transcript_names_a_rebind_under_a_module_level_if ____________
+
+    def test_transcript_names_a_rebind_under_a_module_level_if() -> None:
+        source = "ready = True\nif ready:\n    TOOL = 1\n"
+        destination = "ready = True\nif ready:\n    TOOL = 2\n"
+        result = compare(source, destination, rebind=["TOOL"])
+        assert result.outcome == "pass"
+>       assert "rebind TOOL: source = 1; destination = 2" in result.transcript
+E       AssertionError: assert 'rebind TOOL: source = 1; destination = 2' in ()
+E        +  where () = Comparison(outcome='pass', detail='equal after the declared removals', transcript=()).transcript
+
+tests/test_movecheck_oracle.py:374: AssertionError
+______________ test_transcript_names_every_repeated_rebind_value _______________
+
+    def test_transcript_names_every_repeated_rebind_value() -> None:
+        source = "TOOL = 1\nTOOL = 2\n"
+        destination = "TOOL = 3\nTOOL = 4\n"
+        result = compare(source, destination, rebind=["TOOL"])
+        assert result.outcome == "pass"
+>       assert "rebind TOOL: source = 1 -> 2; destination = 3 -> 4" in result.transcript
+E       AssertionError: assert 'rebind TOOL: source = 1 -> 2; destination = 3 -> 4' in ('rebind TOOL: source = 2; destination = 4',)
+E        +  where ('rebind TOOL: source = 2; destination = 4',) = Comparison(outcome='pass', detail='equal after the declared removals', transcript=('rebind TOOL: source = 2; destination = 4',)).transcript
+
+tests/test_movecheck_oracle.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_movecheck_manifest.py::test_manifest_covers_every_shipped_wheel_member
+FAILED tests/test_movecheck_oracle.py::test_transcript_names_a_rebind_under_a_module_level_if
+FAILED tests/test_movecheck_oracle.py::test_transcript_names_every_repeated_rebind_value
+3 failed, 3 passed in 0.31s
+# exit: 1

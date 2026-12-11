@@ -17,6 +17,7 @@ from ci.gates.oracle import (
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "oracle"
+ROOT = Path(__file__).resolve().parents[1]
 
 CASES: dict[str, str] = {
     "rule_without_row": O2_RULE_WITHOUT_ROWS,
@@ -34,16 +35,20 @@ def test_gate_rejects_its_fixture(case: str, code: str) -> None:
     assert code in {finding.code for finding in findings}
 
 
-def test_empty_package_passes_with_zero_counts() -> None:
+def test_package_oracle_rows_pass() -> None:
     findings, results = check(
-        Path("src/nocap"), Path("tests/oracle/table.json"), Path("tests/oracle/fixtures")
+        ROOT / "src" / "nocap",
+        ROOT / "tests" / "oracle" / "table.json",
+        ROOT / "tests" / "oracle" / "fixtures",
     )
     assert findings == []
-    assert results == []
+    assert len(results) == 38
 
 
-def test_declares_only_scorer_rules() -> None:
-    assert declared_rules(Path("src/nocap")) == {}
+def test_declares_scorer_rules() -> None:
+    assert declared_rules(Path("src/nocap")) == {
+        "nocap.movecheck.scorer:movecheck.compare": "nocap.movecheck.scorer:score"
+    }
 
 
 def test_row_target_must_be_the_declared_callable() -> None:

@@ -1,0 +1,3 @@
+$ uv run python -m ci.gates.oracle
+oracle: 38 row(s), 0 not ok, 0 finding(s)
+# exit: 0

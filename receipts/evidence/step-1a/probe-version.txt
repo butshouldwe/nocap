@@ -1,0 +1,3 @@
+$ uv run python -m ci.gates.version --base-ref f83b4d47db385fcc113d3f13a8bcf04f7f5950fb
+version: 0 finding(s)
+# exit: 0

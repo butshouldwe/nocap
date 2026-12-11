@@ -1,0 +1,3 @@
+$ uv run python tests/fixtures/movecheck/check_bundle.py
+79 rows, 0 errors
+# exit: 0

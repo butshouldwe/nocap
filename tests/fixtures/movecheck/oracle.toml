@@ -1,0 +1,582 @@
+# movecheck oracle table. The first movecheck release freezes it as its oracle.
+#
+# Each row: an input pair, the expected exit (0 equal, 1 unequal, 2 no result)
+# and the finding it closes.
+#   layer = "compare": pairs/<id>/source.* against pairs/<id>/destination.*
+#   other layers:      <built>/<id>/inputs.toml, after `python build.py <built>`
+# kind defaults to "module"; rebind defaults to [].
+# transcript names a line the transcript must hold:
+#   import          - each import added, removed or changed
+#   rebind          - each rebind, with its old and new value
+#   own             - each own entry
+#   manifest-sha256 - "manifest sha256 <64 hex>" of the manifest bytes read
+# finding: A1, A3 = rows the first amendment already required;
+#          F1 to F8 = findings the second amendment closes.
+# The table fixes inputs and exits, not a command line: each layer maps to the
+# library's own entry point through a thin test adapter.
+
+
+[[row]]
+id = "C01"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "unchanged module"
+
+[[row]]
+id = "C02"
+layer = "compare"
+kind = "test"
+expect = 0
+finding = "A1"
+what = "unchanged test"
+
+[[row]]
+id = "C03"
+layer = "compare"
+expect = 0
+finding = "A1"
+transcript = "import"
+what = "import-only edit; the import diff is printed"
+
+[[row]]
+id = "C04"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "argument and return annotations added"
+
+[[row]]
+id = "C05"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "an argument annotation changed"
+
+[[row]]
+id = "C06"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "x = 3 rewritten to x: int = 3 at module level"
+
+[[row]]
+id = "C07"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "x = v rewritten to x: int = v in a function body"
+
+[[row]]
+id = "C08"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "formatter-only edit: quotes, wrapping, trailing comma"
+
+[[row]]
+id = "C09"
+layer = "compare"
+rebind = ["TOOL"]
+expect = 0
+finding = "A1"
+transcript = "rebind"
+what = "declared rebind of TOOL; old and new value printed"
+
+[[row]]
+id = "C10"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "comment added (stated limit: comments pass unseen)"
+
+[[row]]
+id = "C11"
+layer = "compare"
+expect = 0
+finding = "A1"
+what = "bare x: T added at module level"
+
+[[row]]
+id = "C20"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "one token changed in a nested function"
+
+[[row]]
+id = "C21"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "docstring changed"
+
+[[row]]
+id = "C22"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "statement added"
+
+[[row]]
+id = "C23"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "statement removed"
+
+[[row]]
+id = "C24"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "two statements reordered"
+
+[[row]]
+id = "C25"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "the C09 edit with no rebind declared"
+
+[[row]]
+id = "C26"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "directly in a class body: dataclass field added"
+
+[[row]]
+id = "C27"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "directly in a class body: dataclass field removed"
+
+[[row]]
+id = "C28"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "directly in a class body: x = 0 rewritten to x: int = 0"
+
+[[row]]
+id = "C29"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "bare x: int added in a function that reads module-level x"
+
+[[row]]
+id = "C35"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "the C29 edit nested under if inside the function"
+
+[[row]]
+id = "C30"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "default value changed beside an annotation (mutant: strip defaults with annotations)"
+
+[[row]]
+id = "C31"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "decorator removed"
+
+[[row]]
+id = "C32"
+layer = "compare"
+expect = 1
+finding = "A1"
+what = "body that holds an import changed (mutant: drop a whole body that holds an import)"
+
+[[row]]
+id = "C33"
+layer = "compare"
+rebind = ["TOOL"]
+expect = 1
+finding = "A1"
+what = "undeclared name rebound while TOOL is declared (mutant: accept any rebind name)"
+
+[[row]]
+id = "C34"
+layer = "compare"
+rebind = ["TOOL"]
+expect = 1
+finding = "A1"
+what = "TOOL rebound inside a function, not at module level"
+
+[[row]]
+id = "C40"
+layer = "compare"
+expect = 2
+finding = "A1"
+what = "destination does not parse"
+
+[[row]]
+id = "C41"
+layer = "compare"
+expect = 2
+finding = "A1"
+what = "source does not parse"
+
+[[row]]
+id = "C42"
+layer = "compare"
+kind = "data"
+expect = 0
+finding = "A1"
+what = "data file, equal bytes"
+
+[[row]]
+id = "C43"
+layer = "compare"
+kind = "data"
+expect = 1
+finding = "A1"
+what = "data file, one byte added"
+
+[[row]]
+id = "C50"
+layer = "compare"
+expect = 1
+finding = "F3"
+what = "initialized dataclass field under class-scope if: x: int = 0 rewritten to x = 0 (the direct-body text passes it)"
+
+[[row]]
+id = "C51"
+layer = "compare"
+expect = 1
+finding = "F3"
+what = "bare dataclass field added under class-scope try (the direct-body text passes it)"
+
+[[row]]
+id = "C52"
+layer = "compare"
+expect = 1
+finding = "F3"
+what = "initialized dataclass field under class-scope with, rewritten to x = 0 (the direct-body text passes it)"
+
+[[row]]
+id = "C55"
+layer = "compare"
+expect = 1
+finding = "F3"
+what = "initialized dataclass field under class-scope for, rewritten to x = 0 (the direct-body text passes it)"
+
+[[row]]
+id = "C53"
+layer = "compare"
+expect = 0
+finding = "F3"
+what = "method body: extra = 1 rewritten to extra: int = 1 (class scope stops at def)"
+
+[[row]]
+id = "C56"
+layer = "compare"
+expect = 0
+finding = "F3"
+what = "the C53 edit in a method defined under class-scope if (class scope stops at def)"
+
+[[row]]
+id = "C54"
+layer = "compare"
+expect = 1
+finding = "F3"
+what = "nested class under if, field directly in its body"
+
+[[row]]
+id = "R1-01"
+layer = "run1"
+expect = 0
+finding = "A3"
+transcript = "manifest-sha256"
+what = "0.1.0 move: module with rebind, data, test, own; matches the table; no shared history"
+
+[[row]]
+id = "R1-02"
+layer = "run1"
+expect = 0
+finding = "F4"
+transcript = "manifest-sha256"
+what = "0.2.0 move with a retired consumer copy equal to the destination; its manifest sha256 is the RL-01 input"
+
+[[row]]
+id = "R1-03"
+layer = "run1"
+expect = 2
+finding = "A3"
+what = "source commit not an ancestor of source main"
+
+[[row]]
+id = "R1-04"
+layer = "run1"
+expect = 2
+finding = "A3"
+what = "source blob is not the blob at commit and path"
+
+[[row]]
+id = "R1-05"
+layer = "run1"
+expect = 2
+finding = "A3"
+what = "destination blob is not the head blob"
+
+[[row]]
+id = "R1-06"
+layer = "run1"
+expect = 1
+finding = "A1"
+what = "empty manifest"
+
+[[row]]
+id = "R1-07"
+layer = "run1"
+expect = 1
+finding = "A1"
+what = "inventory path with no entry"
+
+[[row]]
+id = "R1-08"
+layer = "run1"
+expect = 1
+finding = "A1"
+what = "entry with no inventory path"
+
+[[row]]
+id = "R1-09"
+layer = "run1"
+expect = 1
+finding = "A1"
+what = "duplicate entry"
+
+[[row]]
+id = "R1-10"
+layer = "run1"
+expect = 1
+finding = "F2"
+what = "moved module listed as own, with changed bytes; the table names it as a move"
+
+[[row]]
+id = "R1-11"
+layer = "run1"
+expect = 0
+finding = "F2"
+transcript = "own"
+what = "own entry for a path the table does not name (printed)"
+
+[[row]]
+id = "R1-12"
+layer = "run1"
+expect = 1
+finding = "F2"
+what = "table row for this release with no move entry"
+
+[[row]]
+id = "R1-13"
+layer = "run1"
+expect = 1
+finding = "F2"
+what = "move entry with no table row"
+
+[[row]]
+id = "R1-14"
+layer = "run1"
+expect = 1
+finding = "F4"
+what = "retired consumer copy differs from the destination at its recorded commit"
+
+[[row]]
+id = "R1-15"
+layer = "run1"
+expect = 1
+finding = "F4"
+what = "the table names a retired copy that the manifest omits"
+
+[[row]]
+id = "R2-01"
+layer = "run2"
+expect = 0
+finding = "F1"
+what = "first pin at 0.2.0, clean chain 0.0.1 to 0.2.0"
+
+[[row]]
+id = "R2-02"
+layer = "run2"
+expect = 1
+finding = "F1"
+what = "pin 0.0.1 to 0.2.0; a consumer-local source moved in skipped 0.1.0 changed at the tip"
+
+[[row]]
+id = "R2-03"
+layer = "run2"
+expect = 1
+finding = "F1"
+what = "first pin; a consumer-local source moved in 0.1.0 changed at the tip"
+
+[[row]]
+id = "R2-04"
+layer = "run2"
+expect = 0
+finding = "F1"
+what = "pin 0.1.0 to 0.2.0; the 0.1.0 source is now a shim; 0.1.0 is outside the range"
+
+[[row]]
+id = "R2-05"
+layer = "run2"
+expect = 0
+finding = "F1"
+what = "pin 0.0.1 to 0.2.0, clean; 0.1.0 members covered by the 0.1.0 manifest"
+
+[[row]]
+id = "R2-06"
+layer = "run2"
+expect = 1
+finding = "F1"
+what = "the new wheel lacks the previous pin's manifest"
+
+[[row]]
+id = "R2-07"
+layer = "run2"
+expect = 0
+finding = "F4"
+what = "external source; the retired consumer copy is unchanged at the tip"
+
+[[row]]
+id = "R2-08"
+layer = "run2"
+expect = 1
+finding = "F4"
+what = "external source; the retired consumer copy was fixed at the tip"
+
+[[row]]
+id = "R2-09"
+layer = "run2"
+expect = 0
+finding = "F4"
+what = "a retired-copy record for another consumer is not read"
+
+[[row]]
+id = "R2-10"
+layer = "run2"
+expect = 1
+finding = "F4"
+what = "the retired consumer copy is absent at the tip"
+
+[[row]]
+id = "R2-11"
+layer = "run2"
+expect = 1
+finding = "A3"
+what = "external source; wheel member differs from the destination blob"
+
+[[row]]
+id = "R2-12"
+layer = "run2"
+expect = 1
+finding = "F5"
+what = "consumer-local source; wheel member differs from the destination blob"
+
+[[row]]
+id = "R2-13"
+layer = "run2"
+expect = 1
+finding = "A3"
+what = "consumer-local source changed at the target tip while the merge base still matches"
+
+[[row]]
+id = "R2-14"
+layer = "run2"
+expect = 0
+finding = "F8"
+what = "range holds a test entry and the wheel holds dist-info; projection passes"
+
+[[row]]
+id = "R2-15"
+layer = "run2"
+expect = 1
+finding = "F8"
+what = "shipped member with no entry in the range"
+
+[[row]]
+id = "R2-16"
+layer = "run2"
+expect = 1
+finding = "F8"
+what = "governing entry whose member is absent from the wheel"
+
+[[row]]
+id = "R2-17"
+layer = "run2"
+expect = 0
+finding = "F1"
+transcript = "own"
+what = "a later own entry governs a file moved earlier in the range (printed)"
+
+[[row]]
+id = "R2-18"
+layer = "run2"
+expect = 1
+finding = "F1"
+what = "as R2-17, and the earlier move's consumer-local source changed at the tip"
+
+[[row]]
+id = "R2-19"
+layer = "run2"
+expect = 2
+finding = "A3"
+what = "a manifest in the range does not parse"
+
+[[row]]
+id = "R2-20"
+layer = "run2"
+expect = 2
+finding = "A3"
+what = "the target tip commit is missing"
+
+[[row]]
+id = "RL-01"
+layer = "release"
+expect = 0
+finding = "F5"
+what = "manifest digest equals the run-1 digest; members equal manifest blobs; chain intact"
+
+[[row]]
+id = "RL-02"
+layer = "release"
+expect = 1
+finding = "F5"
+what = "wrong snapshot: wheel and its manifest agree, digest differs from run 1"
+
+[[row]]
+id = "RL-03"
+layer = "release"
+expect = 1
+finding = "F1"
+what = "an earlier release's manifest changed in the new wheel"
+
+[[row]]
+id = "RL-04"
+layer = "release"
+expect = 1
+finding = "F5"
+what = "a member differs from its manifest destination blob"
+
+[[row]]
+id = "RL-05"
+layer = "release"
+expect = 2
+finding = "F5"
+what = "no run-1 digest given"
+
+[[row]]
+id = "RL-06"
+layer = "release"
+expect = 1
+finding = "F1"
+what = "an earlier release's manifest missing from the new wheel"
