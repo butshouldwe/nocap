@@ -121,11 +121,24 @@ jobs:
           output-file: dist/nocap-${{ inputs.version }}.spdx.json
           upload-artifact: false
 
-      - name: Create the tag
+      - name: Create the tag (local, annotated)
+        # The runner has no git identity: release run 48716173569 failed here
+        # with "fatal: empty ident name ... not allowed". Pass the tagger
+        # identity to this one command; do not write it to any git config.
+        # This step runs in both modes, so a dry run exercises the tag write
+        # (and checks it is an annotated tag). Only the push below and the
+        # release are gated on not being a dry run.
+        run: |
+          set -euo pipefail
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898983+github-actions[bot]@users.noreply.github.com" \
+              tag -a "v$VERSION" -m "nocap $VERSION"
+          test "$(git cat-file -t "v$VERSION")" = tag
+
+      - name: Push the tag
         if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
-          git tag -a "v$VERSION" -m "nocap $VERSION"
           git push origin "refs/tags/v$VERSION"
 
       - name: Publish the release
@@ -144,5 +157,6 @@ jobs:
       - name: Dry-run summary
         if: ${{ inputs.dry_run }}
         run: |
-          echo "dry run: no tag, no release"
+          echo "dry run: local annotated tag v$VERSION created, not pushed; no release"
+          git tag -n "v$VERSION"
           ls -l dist

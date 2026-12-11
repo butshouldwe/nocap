@@ -1,0 +1,4 @@
+$ bash -c gh\ api\ repos/butshouldwe/nocap/check-runs/150323192424/annotations\ --jq\ \'.\[\]\ \|\ \{annotation_level\,message\}\'
+{"annotation_level":"failure","message":"Branch \"kernel/release-tagger\" is not allowed to deploy to release due to environment protection rules."}
+{"annotation_level":"failure","message":"The deployment was rejected or didn't satisfy other protection rules."}
+# exit: 0
