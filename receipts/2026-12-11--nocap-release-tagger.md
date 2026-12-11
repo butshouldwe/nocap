@@ -1,6 +1,6 @@
 ---
 slice: "nocap-release-tagger"
-pr: 0
+pr: 4
 created: "2026-12-11"
 files:
   - ".github/workflows/release.yml"
