@@ -1,0 +1,4 @@
+$ bash -c gh\ run\ view\ 48716173569\ --repo\ butshouldwe/nocap\ --log\ \|\ grep\ -o\ \"fatal:\ empty\ ident\ name.\*\\\|Process\ completed\ with\ exit\ code\ 128.\*\"
+fatal: empty ident name (for <runner@runnervmdxvd2.qh3nyhygqlfubii3epwh01auya.jx.internal.cloudapp.net>) not allowed
+Process completed with exit code 128.
+# exit: 0

@@ -1,0 +1,15 @@
+$ bash -c $'set -euo pipefail\nstep=$(git show origin/main:.github/workflows/release.yml | uv run python -c "\nimport sys, yaml\ndoc = yaml.safe_load(sys.stdin.read())\nprint(next(s[\\"run\\"].rstrip() for s in doc[\\"jobs\\"][\\"release\\"][\\"steps\\"] if \\"tag -a\\" in s.get(\\"run\\", \\"\\")))\n")\nd=$(mktemp -d)\ncd "$d"\ngit init -q .\ngit -c user.name=setup -c user.email=setup@example.invalid commit -q --allow-empty -m base\nmkdir -p "$d/home"\nenv -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL \\\n  HOME="$d/home" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 VERSION=0.0.1 \\\n  bash -c "$step"'
+Committer identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'hermes@hermes.(none)')
+# exit: 128

@@ -1,0 +1,15 @@
+$ bash -c $'set -uo pipefail\nf=$(mktemp -d)/release.yml\ncheck() {\n  uv run python - "$1" <<\'PY\'\nimport sys\nimport yaml\n\ndoc = yaml.safe_load(open(sys.argv[1], encoding="utf-8").read())\nruns = [(s.get("name", ""), s.get("if", "<none>"), s.get("run", ""))\n        for s in doc["jobs"]["release"]["steps"]]\ncreate = next(r for r in runs if "tag -a" in r[2])\npush = next((r for r in runs if \'git push origin "refs/tags/\' in r[2]), None)\nrelease = next((r for r in runs if "gh release create" in r[2]), None)\n\nfor row in (create, push, release):\n    if row is not None:\n        print("step=%r if=%s" % (row[0], row[1]))\n\nproblems = []\nif create[1] != "<none>":\n    problems.append("tag-create step is gated: " + create[1])\nif \'git -c user.name="github-actions[bot]"\' not in create[2]:\n    problems.append("tagger name is not passed with -c")\nif \'-c user.email="41898983+github-actions[bot]@users.noreply.github.com"\' not in create[2]:\n    problems.append("tagger email is not passed with -c")\nif "git config --global" in create[2]:\n    problems.append("git config --global is present")\nif \'git cat-file -t "v$VERSION"\' not in create[2]:\n    problems.append("annotated-tag verification is missing")\nif push is None or push[1] != "${{ !inputs.dry_run }}":\n    problems.append("tag push is not gated on !inputs.dry_run")\nif release is None or release[1] != "${{ !inputs.dry_run }}":\n    problems.append("release is not gated on !inputs.dry_run")\nif problems:\n    print("FAIL: " + "; ".join(problems))\n    raise SystemExit(1)\nprint("PASS: tag-create runs in both modes with a scoped identity and tag verification; push and release stay gated")\nPY\n}\ngit show origin/main:.github/workflows/release.yml > "$f"\necho "== base (origin/main) =="\ncheck "$f"\nbase=$?\necho "base exit: $base"\ncat .github/workflows/release.yml > "$f"\necho "== head (working tree) =="\ncheck "$f"\nhead=$?\necho "head exit: $head"\necho "result: red at base and green at head is $([ "$base" -ne 0 ] && [ "$head" -eq 0 ] && echo \'proven\' || echo \'NOT proven\')"\ntest "$base" -ne 0\ntest "$head" -eq 0'
+== base (origin/main) ==
+step='Create the tag' if=${{ !inputs.dry_run }}
+step='Create the tag' if=${{ !inputs.dry_run }}
+step='Publish the release' if=${{ !inputs.dry_run }}
+FAIL: tag-create step is gated: ${{ !inputs.dry_run }}; tagger name is not passed with -c; tagger email is not passed with -c; annotated-tag verification is missing
+base exit: 1
+== head (working tree) ==
+step='Create the tag (local, annotated)' if=<none>
+step='Push the tag' if=${{ !inputs.dry_run }}
+step='Publish the release' if=${{ !inputs.dry_run }}
+PASS: tag-create runs in both modes with a scoped identity and tag verification; push and release stay gated
+head exit: 0
+result: red at base and green at head is proven
+# exit: 0
