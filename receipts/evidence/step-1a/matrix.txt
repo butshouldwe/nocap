@@ -1,0 +1,27 @@
+# matrix of the declared interpreters
+# utc: 2026-12-11T02:11:15Z
+
+## CPython 3.11
+Python 3.11.15
+pytest exit: 0; 134 passed in 12.43s
+mypy exit: 0; Success: no issues found in 63 source files
+ruff exit: 0
+scope exit: 0; scope: 0 finding(s)
+oracle exit: 0; oracle: 38 row(s), 0 not ok, 0 finding(s)
+
+## CPython 3.13
+Python 3.13.5
+pytest exit: 0; 134 passed in 8.92s
+mypy exit: 0; Success: no issues found in 63 source files
+ruff exit: 0
+scope exit: 0; scope: 0 finding(s)
+oracle exit: 0; oracle: 38 row(s), 0 not ok, 0 finding(s)
+
+## CPython 3.14
+Python 3.14.5
+pytest exit: 0; 134 passed in 5.45s
+mypy exit: 0; Success: no issues found in 63 source files
+ruff exit: 0
+scope exit: 0; scope: 0 finding(s)
+oracle exit: 0; oracle: 38 row(s), 0 not ok, 0 finding(s)
+

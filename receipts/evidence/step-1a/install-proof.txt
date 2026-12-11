@@ -1,0 +1,11 @@
+$ sh ci/install_proof.sh
+Building source distribution...
+Building wheel from source distribution...
+Successfully built dist-install-proof/nocap-0.0.1.tar.gz
+Successfully built dist-install-proof/nocap-0.0.1-py3-none-any.whl
+install proof: built nocap 0.0.1 (nocap-0.0.1-py3-none-any.whl, nocap-0.0.1.tar.gz)
+install proof: site import resolved to nocap/__init__.py (inside the target)
+install proof: wheel import resolved to nocap/__init__.py (inside the target)
+install proof: installed and zip-imported nocap 0.0.1
+install proof: a wrong hash is refused
+# exit: 0
