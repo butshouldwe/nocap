@@ -1,0 +1,4 @@
+$ cd repo && python -m pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py::test_optional_ast_field_none_on_one_side_is_a_difference tests/test_movecheck_oracle.py::test_optional_ast_list_item_none_on_one_side_is_a_difference tests/test_movecheck_oracle.py::test_a_kind_that_cannot_be_hashed_is_no_result tests/test_movecheck_manifest.py::test_manifest_covers_every_shipped_wheel_member tests/test_movecheck_oracle.py::test_transcript_names_a_rebind_under_a_module_level_if tests/test_movecheck_oracle.py::test_transcript_names_every_repeated_rebind_value
+......                                                                   [100%]
+6 passed in 0.24s
+# exit: 0

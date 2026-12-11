@@ -1,0 +1,28 @@
+# each exempted mutant applied to the base 01c2220 scorer, one test each
+## _first_difference__mutmut_7
+$ cd base-checkout && PYTHONPATH=mutant-checkout python -m pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py::test_optional_ast_field_none_on_one_side_is_a_difference
+E           TypeError: expected AST, got 'NoneType'
+
+ast.py:174: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_movecheck_oracle.py::test_optional_ast_field_none_on_one_side_is_a_difference
+1 failed in 0.07s
+
+## _first_list_difference__mutmut_2
+$ cd base-checkout && PYTHONPATH=mutant-checkout python -m pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py::test_optional_ast_list_item_none_on_one_side_is_a_difference
+E           TypeError: expected AST, got 'NoneType'
+
+ast.py:174: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_movecheck_oracle.py::test_optional_ast_list_item_none_on_one_side_is_a_difference
+1 failed in 0.06s
+
+## _read_facts__mutmut_10
+$ cd base-checkout && PYTHONPATH=mutant-checkout python -m pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py::test_a_kind_that_cannot_be_hashed_is_no_result
+E       TypeError: unhashable type: 'list'
+
+mutant/nocap/movecheck/scorer.py:89: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_movecheck_oracle.py::test_a_kind_that_cannot_be_hashed_is_no_result
+1 failed in 0.03s
+

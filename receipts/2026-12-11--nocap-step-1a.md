@@ -7,6 +7,26 @@ files:
   - "mutants/equivalent.toml"
   - "pyproject.toml"
   - "receipts/2026-12-11--nocap-step-1a.md"
+  - "receipts/evidence/step-1a-fix1/green-head.txt"
+  - "receipts/evidence/step-1a-fix1/install-proof.txt"
+  - "receipts/evidence/step-1a-fix1/matrix.txt"
+  - "receipts/evidence/step-1a-fix1/probe-bench.txt"
+  - "receipts/evidence/step-1a-fix1/probe-bundle.txt"
+  - "receipts/evidence/step-1a-fix1/probe-declared.txt"
+  - "receipts/evidence/step-1a-fix1/probe-format.txt"
+  - "receipts/evidence/step-1a-fix1/probe-lint.txt"
+  - "receipts/evidence/step-1a-fix1/probe-manifest.txt"
+  - "receipts/evidence/step-1a-fix1/probe-manifest-wheel.txt"
+  - "receipts/evidence/step-1a-fix1/probe-oracle-rows.txt"
+  - "receipts/evidence/step-1a-fix1/probe-oracle.txt"
+  - "receipts/evidence/step-1a-fix1/probe-scope-negative.txt"
+  - "receipts/evidence/step-1a-fix1/probe-scope.txt"
+  - "receipts/evidence/step-1a-fix1/probe-tests.txt"
+  - "receipts/evidence/step-1a-fix1/probe-tool.txt"
+  - "receipts/evidence/step-1a-fix1/probe-types.txt"
+  - "receipts/evidence/step-1a-fix1/probe-version.txt"
+  - "receipts/evidence/step-1a-fix1/red-base.txt"
+  - "receipts/evidence/step-1a-fix1/red-mutants.txt"
   - "receipts/evidence/step-1a/install-proof.txt"
   - "receipts/evidence/step-1a/matrix.txt"
   - "receipts/evidence/step-1a/probe-bench.txt"
@@ -24,10 +44,9 @@ files:
   - "receipts/evidence/step-1a/probe-types.txt"
   - "receipts/evidence/step-1a/probe-version.txt"
   - "src/nocap/__init__.py"
-  - "src/nocap/_moves/0.0.1.toml"
   - "src/nocap/movecheck/__init__.py"
   - "src/nocap/movecheck/scorer.py"
-  - "tests/fixtures/movecheck/README.md"
+  - "src/nocap/_moves/0.0.1.toml"
   - "tests/fixtures/movecheck/build.py"
   - "tests/fixtures/movecheck/check_bundle.py"
   - "tests/fixtures/movecheck/oracle.toml"
@@ -107,6 +126,7 @@ files:
   - "tests/fixtures/movecheck/pairs/C55/source.py"
   - "tests/fixtures/movecheck/pairs/C56/destination.py"
   - "tests/fixtures/movecheck/pairs/C56/source.py"
+  - "tests/fixtures/movecheck/README.md"
   - "tests/fixtures/movecheck/scenarios.lock"
   - "tests/fixtures/movecheck/witness.py"
   - "tests/oracle/fixtures/movecheck/C01.py"
@@ -161,38 +181,42 @@ supersedes: []
 probes:
   - name: "scope"
     run: "uv run python -m ci.gates.scope"
-    transcript: "receipts/evidence/step-1a/probe-scope.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-scope.txt"
   - name: "scope-negative"
     run: "uv run python -m ci.gates.scope --file tests/fixtures/scope/module_env_read.py"
-    transcript: "receipts/evidence/step-1a/probe-scope-negative.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-scope-negative.txt"
   - name: "oracle-gate"
     run: "uv run python -m ci.gates.oracle"
-    transcript: "receipts/evidence/step-1a/probe-oracle.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-oracle.txt"
   - name: "oracle-rows"
     run: "uv run pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py"
-    transcript: "receipts/evidence/step-1a/probe-oracle-rows.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-oracle-rows.txt"
   - name: "declared-mutants"
     run: "uv run python -m ci.gates.mutation --declared"
-    transcript: "receipts/evidence/step-1a/probe-declared.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-declared.txt"
   - name: "tool-mutants"
     run: "uv run python -m ci.gates.mutation --tool"
-    transcript: "receipts/evidence/step-1a/probe-tool.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-tool.txt"
   - name: "manifest"
+    run: "uv run pytest -q -p no:cacheprovider tests/test_movecheck_manifest.py -k \"not wheel_member\""
+    transcript: "receipts/evidence/step-1a-fix1/probe-manifest.txt"
+  - name: "manifest-wheel"
     run: "uv run pytest -q -p no:cacheprovider tests/test_movecheck_manifest.py"
-    transcript: "receipts/evidence/step-1a/probe-manifest.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-manifest-wheel.txt"
   - name: "bundle"
     run: "uv run python tests/fixtures/movecheck/check_bundle.py"
-    transcript: "receipts/evidence/step-1a/probe-bundle.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-bundle.txt"
   - name: "version"
     run: "uv run python -m ci.gates.version --base-ref f83b4d47db385fcc113d3f13a8bcf04f7f5950fb"
-    transcript: "receipts/evidence/step-1a/probe-version.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-version.txt"
   - name: "tests"
     run: "uv run pytest -q -p no:cacheprovider"
-    transcript: "receipts/evidence/step-1a/probe-tests.txt"
+    transcript: "receipts/evidence/step-1a-fix1/probe-tests.txt"
   - name: "install-proof"
     run: "sh ci/install_proof.sh"
-    transcript: "receipts/evidence/step-1a/install-proof.txt"
+    transcript: "receipts/evidence/step-1a-fix1/install-proof.txt"
 ---
+
 
 # Step 1a: the nocap.movecheck compare layer
 
@@ -259,14 +283,19 @@ in the bundle unchanged and are not adapted here.
 removing imports, drop a whole body that holds an import, strip default values
 with the annotations, accept any rebind name, the amendment-1 direct-only class
 rule, and class scope overreaching into methods. Each names the oracle row that
-kills it. The tool gate over the scorer reports 21 survivors, each listed in
+kills it. The tool gate over the scorer reports 16 survivors, each listed in
 `mutants/equivalent.toml` with a reason why it cannot change the three-value
-verdict.
+verdict. Three earlier entries claimed equivalence where the mutant actually
+raised on a `None` optional AST field or an unhashable kind; the regression
+tests below now kill those three, and their entries are gone.
 
 **The manifest.** `src/nocap/_moves/0.0.1.toml` has schema 1, version 0.0.1 and
-128 `own` entries. Each entry names a path this change adds or changes under
+129 `own` entries. Each entry names a path this change adds or changes under
 `src/` or `tests/` and carries the Git blob id of that file. The manifest file
-itself is not an entry. The wheel ships the manifest and the movecheck package.
+itself is not an entry. `src/nocap/py.typed` now has its own entry. The wheel
+ships the manifest, the movecheck package and `py.typed`, and
+`test_manifest_covers_every_shipped_wheel_member` builds the wheel and fails on
+any shipped member with no entry.
 
 **The version.** `pyproject.toml`, `src/nocap/__init__.py` and `uv.lock` all say
 0.0.1. The release workflow still requires an approving reviewer in the
@@ -280,6 +309,10 @@ itself is not an entry. The wheel ships the manifest and the movecheck package.
   probe: `uv run pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py -k "C50 or C51 or C52 or C53 or C54 or C55 or C56"`
 - A bare annotation in a function body is judged; an initialized one is free.
   probe: `uv run pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py -k "C29 or C35 or C07"`
+- An optional AST field that is None on one side, and a kind that cannot be hashed, are a difference or no result, never a crash.
+  probe: `uv run pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py -k "optional_ast or cannot_be_hashed"`
+- A rebind under a module-level if, and every repeated value, reach the transcript.
+  probe: `uv run pytest -q -p no:cacheprovider tests/test_movecheck_oracle.py -k "rebind_under_a_module_level_if or every_repeated_rebind_value"`
 - Every declared compare mutant is killed by its named row.
   probe: `uv run python -m ci.gates.mutation --declared`
 - Every surviving tool mutant is listed with a reason.
@@ -287,7 +320,7 @@ itself is not an entry. The wheel ships the manifest and the movecheck package.
 - The copied oracle bundle is unchanged and self-consistent.
   probe: `uv run python tests/fixtures/movecheck/check_bundle.py`
 - Every manifest blob matches its file and no entry names the manifest.
-  probe: `uv run pytest -q -p no:cacheprovider tests/test_movecheck_manifest.py`
+  probe: `uv run pytest -q -p no:cacheprovider tests/test_movecheck_manifest.py -k "not wheel_member"`
 - The D1 scope gate reports zero findings on the package.
   probe: `uv run python -m ci.gates.scope`
 - The oracle gate accepts the adapted table with 38 rows.
@@ -297,31 +330,65 @@ itself is not an entry. The wheel ships the manifest and the movecheck package.
 
 ## Verification
 
-The tested implementation revision is `c30c0ea1`. The only paths added after
-it are this receipt and the transcripts under `receipts/evidence/step-1a/`.
+The tested implementation revision is `a3fedc77` (the fix commit). The only
+paths added after it are this receipt and the transcripts under
+`receipts/evidence/step-1a-fix1/`.
 
-- `receipts/evidence/step-1a/matrix.txt`: 134 tests passed on CPython 3.11.15,
-  3.13.5 and 3.14.5; `mypy`, `ruff check`, `ruff format --check`, the scope
-  gate and the oracle gate exited 0 on all three.
-- `receipts/evidence/step-1a/probe-oracle-rows.txt`: 60 passed. That is the 38
-  compare rows plus the adapter, bundle, manifest and detail tests.
-- `receipts/evidence/step-1a/probe-declared.txt`: 6 declared mutants, 0
+- `receipts/evidence/step-1a-fix1/matrix.txt`: 140 tests passed on CPython
+  3.11.15, 3.13.5 and 3.14.5; `mypy`, `ruff check`, `ruff format --check`, the
+  scope gate, the oracle gate and the version gate exited 0 on all three.
+- `receipts/evidence/step-1a-fix1/probe-oracle-rows.txt`: 65 passed. That is the
+  38 compare rows plus the adapter, bundle, manifest and detail tests, including
+  the new regression tests.
+- `receipts/evidence/step-1a-fix1/probe-declared.txt`: 6 declared mutants, 0
   survivors.
-- `receipts/evidence/step-1a/probe-tool.txt`: 1 scorer file, 21 survivors, 0
-  untested or unknown, exit 0 with every survivor listed.
-- `receipts/evidence/step-1a/probe-bundle.txt`: 79 rows, 0 errors from the
+- `receipts/evidence/step-1a-fix1/probe-tool.txt`: 1 scorer file, 16 survivors,
+  0 untested or unknown, exit 0 with every survivor listed. The three former
+  exemptions for `_first_difference__mutmut_7`,
+  `_first_list_difference__mutmut_2` and `_read_facts__mutmut_10` are gone, and
+  all three mutants are now killed.
+- `receipts/evidence/step-1a-fix1/probe-bundle.txt`: 79 rows, 0 errors from the
   bundle's own self-check.
-- `receipts/evidence/step-1a/probe-manifest.txt`: 3 passed. All 128 blobs match
-  their files, and the manifest does not list itself.
-- `receipts/evidence/step-1a/install-proof.txt`: the wheel and sdist built as
-  `nocap-0.0.1`; the wheel installed with `--require-hashes --no-deps` and
+- `receipts/evidence/step-1a-fix1/probe-manifest.txt`: 3 passed. All 129 blobs
+  match their files, and the manifest does not list itself.
+- `receipts/evidence/step-1a-fix1/probe-manifest-wheel.txt`: 4 passed. The wheel
+  build ships `nocap/py.typed`, and every shipped member has an `own` entry.
+- `receipts/evidence/step-1a-fix1/install-proof.txt`: the wheel and sdist built
+  as `nocap-0.0.1`; the wheel installed with `--require-hashes --no-deps` and
   imported from the install target and from the wheel zip; a wrong hash was
   refused.
-- `receipts/evidence/step-1a/probe-version.txt`: 0 findings against the base.
-- `receipts/evidence/step-1a/probe-scope-negative.txt`: the gate rejects an
+- `receipts/evidence/step-1a-fix1/probe-version.txt`: 0 findings against the base.
+- `receipts/evidence/step-1a-fix1/probe-scope-negative.txt`: the gate rejects an
   undeclared environment read with exit 1, so the passing scope run is not
   vacuous.
-- `receipts/evidence/step-1a/probe-tests.txt`: the full suite, 134 passed.
+- `receipts/evidence/step-1a-fix1/probe-tests.txt`: the full suite, 140 passed.
+
+### Fix round 1
+
+The first review found three P2s. Each names the exact test id that proves it.
+
+- A survivor is not equivalent when a same-typed node has an optional AST field
+  that is None on one side, or when an invalid kind is unhashable.
+  `tests/test_movecheck_oracle.py::test_optional_ast_field_none_on_one_side_is_a_difference`,
+  `...::test_optional_ast_list_item_none_on_one_side_is_a_difference` and
+  `...::test_a_kind_that_cannot_be_hashed_is_no_result` pass at the fix head.
+  Applied to the base source, each former exemption raises `TypeError` and the
+  matching test fails: see `red-mutants.txt`.
+- The manifest omitted a shipped member.
+  `tests/test_movecheck_manifest.py::test_manifest_covers_every_shipped_wheel_member`
+  fails at base (`['src/nocap/py.typed']` missing) and passes at the fix head.
+- Rebind values under a module-level `if`, and repeated values, were lost.
+  `tests/test_movecheck_oracle.py::test_transcript_names_a_rebind_under_a_module_level_if`
+  and `...::test_transcript_names_every_repeated_rebind_value` fail at base and
+  pass at the fix head.
+
+`receipts/evidence/step-1a-fix1/red-base.txt` runs all six ids at base: the
+manifest and rebind fixes fail, and the three optional-field tests pass because
+the production comparison already returned `fail` or `no_result` for those
+inputs. Their defect was the false equivalence claim, so their control is the
+mutant applied to the base source, recorded in `red-mutants.txt`.
+`receipts/evidence/step-1a-fix1/green-head.txt` runs the same six ids at the fix
+head: 6 passed.
 
 The change was made in an isolated clone at the base commit, on a branch. The
 author and committer of every commit are
@@ -339,9 +406,15 @@ the handoff requires.
 - Owner: the maintainer. The 0.0.1 manifest inventory is not yet enforced by
   run-1 code, because that layer is deferred. It was generated from this
   change's `src` and `tests` diff and its blobs are verified against the files.
-- Owner: the maintainer. The tool gate lists 21 equivalent survivors. Each
+- Owner: the maintainer. `test_manifest_covers_every_shipped_wheel_member`
+  builds the wheel with `uv build`, so it runs in the network-enabled test step
+  and in CI, not in the offline invariant probe. The offline probe checks the
+  129 blobs and the manifest shape; the wheel-coverage test is run by CI and its
+  transcript is `probe-manifest-wheel.txt`.
+- Owner: the maintainer. The tool gate lists 16 equivalent survivors. Each
   reason names why the mutant cannot change the verdict; the list is reviewed as
-  code.
+  code. The three entries that claimed equivalence for a crash were wrong; the
+  regression tests now kill those mutants.
 - Owner: the maintainer. The 41 oracle rows for the later run-1, run-2 and
   release layers are copied unchanged but not adapted. Adapting them belongs to
   the step that adds those layers.
@@ -349,6 +422,10 @@ the handoff requires.
   declared CI image has it.
 - Owner: the maintainer. Comments and type comments are not compared. This is a
   stated limit of the AST rule, recorded in the decision text, not a hidden one.
+- Owner: the maintainer. `tests/test_gates_mutation.py` and
+  `tests/test_gates_oracle.py` rewrite the step-0 empty-package assertions as
+  the real scorer and 38-row oracle assertions. No test is weakened: each
+  replaced assertion is a stronger check on the layer this release adds.
 
 ## Confidence
 
@@ -356,7 +433,9 @@ The compare rule is proven three ways in the same diff: the frozen oracle rows,
 the six declared mutants judged by that oracle, and the bundle's own self-check.
 The D1 purity, oracle and mutation gates, the install proof, the version gate
 and the three-interpreter matrix all ran at the implementation revision, and
-their transcripts are in this diff.
+their transcripts are in this diff. The full suite is 140 tests on all three
+interpreters, and the tool gate reports 16 survivors with every former
+crash-equivalence entry removed.
 
 What remains unrun is the hosted CI matrix and the release workflow. The first
 is the same command set, on the hosted runners. The second is a deliberate
@@ -369,7 +448,15 @@ Check the class-scope rows C50 to C56 and the function-local rows C29 and C35
 first: they are the two places the accepted rule differs from a plain
 annotation strip. Then check that each entry in `mutants/equivalent.toml` is
 genuinely unable to change the verdict, and that no survivor is missing from
-it. For the manifest, compare its 128 destinations with this change's diff
+it. For the manifest, compare its 129 destinations with this change's diff
 under `src/` and `tests/`, and confirm no entry names the manifest itself. The
 later-layer oracle rows should be untouched bytes from the bundle; the bundle
 self-check proves the copy.
+
+For the fix round, start with `red-base.txt` and `red-mutants.txt`. The three
+optional-field tests are the control for the false equivalence claims: each
+former mutant raises `TypeError` and the named test fails. Then check that
+`test_manifest_covers_every_shipped_wheel_member` derives its members from the
+built wheel and exempts only the manifest itself. Finally, check that the
+rebind transcript prints a conditional and every repeated value, not just the
+last direct assignment.

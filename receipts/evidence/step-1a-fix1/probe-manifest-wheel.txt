@@ -1,0 +1,4 @@
+$ uv run pytest -q -p no:cacheprovider tests/test_movecheck_manifest.py
+....                                                                     [100%]
+4 passed in 0.24s
+# exit: 0
