@@ -14,7 +14,12 @@ destination_blob = "53574764dcff14598c754f060330328e7ca52e3b"
 [[entry]]
 kind = "own"
 destination = "src/nocap/movecheck/scorer.py"
-destination_blob = "b527d844adc64a9cae0a35764cb57b99aec8cac5"
+destination_blob = "3ef4f64ff3e9b621df786770420142169c62365f"
+
+[[entry]]
+kind = "own"
+destination = "src/nocap/py.typed"
+destination_blob = "5a3a085286e23e4e3062e37514c52202017ea05d"
 
 [[entry]]
 kind = "own"
@@ -634,9 +639,9 @@ destination_blob = "1f60d91cbcbb70b5dff0f1dbea587e125082d91b"
 [[entry]]
 kind = "own"
 destination = "tests/test_movecheck_manifest.py"
-destination_blob = "185c634f89dd019b5ac97ac1e16290213ed639cf"
+destination_blob = "abd251ca6deb94a61b9f92e75b51d91cd73e3c98"
 
 [[entry]]
 kind = "own"
 destination = "tests/test_movecheck_oracle.py"
-destination_blob = "72ff16edf8edc6c12a200ffa6a496622e99d3bad"
+destination_blob = "81378aeed219ab06f3754a410d77495c3a5f247c"

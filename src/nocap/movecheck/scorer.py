@@ -74,6 +74,7 @@ class _Side:
 
     imports: list[str] = field(default_factory=list)
     annotations: list[str] = field(default_factory=list)
+    rebinds: dict[str, list[str]] = field(default_factory=dict)
 
 
 def compare(
@@ -104,14 +105,10 @@ def compare(
     names = frozenset(rebind)
     source_side = _Side(imports=_import_lines(source_tree))
     destination_side = _Side(imports=_import_lines(destination_tree))
-    source_rebinds = _module_values(source_tree)
-    destination_rebinds = _module_values(destination_tree)
     _normalise(source_tree, names, source_side)
     _normalise(destination_tree, names, destination_side)
 
-    transcript = _transcript(
-        names, source_side, destination_side, source_rebinds, destination_rebinds
-    )
+    transcript = _transcript(names, source_side, destination_side)
     if ast.dump(source_tree, include_attributes=False) == ast.dump(
         destination_tree, include_attributes=False
     ):
@@ -174,22 +171,6 @@ def _import_lines(tree: ast.Module) -> list[str]:
     return lines
 
 
-def _module_values(tree: ast.Module) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for statement in tree.body:
-        target: ast.expr | None = None
-        value: ast.expr | None = None
-        if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
-            target = statement.targets[0]
-            value = statement.value
-        elif isinstance(statement, ast.AnnAssign):
-            target = statement.target
-            value = statement.value
-        if isinstance(target, ast.Name) and value is not None:
-            values[target.id] = ast.unparse(value)
-    return values
-
-
 def _normalise(tree: ast.Module, names: frozenset[str], side: _Side) -> None:
     tree.body = _clean_body(tree.body, _MODULE, True, names, side)
 
@@ -214,7 +195,7 @@ def _clean_body(
                 continue
             statement = replacement
         if scope == _MODULE and isinstance(statement, ast.Assign):
-            statement = _clean_rebind(statement, names)
+            statement = _clean_rebind(statement, names, side)
         _clean_children(statement, scope, names, side)
         kept.append(statement)
     return kept
@@ -237,11 +218,12 @@ def _clean_annotation(
     return ast.copy_location(replacement, statement)
 
 
-def _clean_rebind(statement: ast.Assign, names: frozenset[str]) -> ast.Assign:
+def _clean_rebind(statement: ast.Assign, names: frozenset[str], side: _Side) -> ast.Assign:
     if len(statement.targets) != 1 or not isinstance(statement.targets[0], ast.Name):
         return statement
     if not (_REBIND_ANY_NAME or statement.targets[0].id in names):
         return statement
+    side.rebinds.setdefault(statement.targets[0].id, []).append(ast.unparse(statement.value))
     marker = ast.Constant(value=_REBIND_MARKER)
     replacement = ast.Assign(
         targets=statement.targets, value=marker, type_comment=statement.type_comment
@@ -297,21 +279,26 @@ def _transcript(
     names: frozenset[str],
     source_side: _Side,
     destination_side: _Side,
-    source_rebinds: dict[str, str],
-    destination_rebinds: dict[str, str],
 ) -> list[str]:
     lines: list[str] = []
     lines.extend(_import_diff(source_side.imports, destination_side.imports))
     lines.extend(f"source {line}" for line in source_side.annotations)
     lines.extend(f"destination {line}" for line in destination_side.annotations)
     for name in sorted(names):
-        if name not in source_rebinds and name not in destination_rebinds:
+        source_values = source_side.rebinds.get(name, [])
+        destination_values = destination_side.rebinds.get(name, [])
+        if not source_values and not destination_values:
             continue
         lines.append(
-            f"rebind {name}: source = {source_rebinds.get(name, 'absent')}; "
-            f"destination = {destination_rebinds.get(name, 'absent')}"
+            f"rebind {name}: source = {_render_values(source_values)}; "
+            f"destination = {_render_values(destination_values)}"
         )
     return lines
+
+
+def _render_values(values: list[str]) -> str:
+    """Render the values normalization removed, in assignment order."""
+    return " -> ".join(values) if values else "absent"
 
 
 def _import_diff(source: list[str], destination: list[str]) -> list[str]:
@@ -338,6 +325,8 @@ def _first_difference(source: ast.AST, destination: ast.AST) -> tuple[str, str]:
         elif isinstance(left, ast.AST) and isinstance(right, ast.AST):
             if _dump(left) != _dump(right):
                 return _first_difference(left, right)
+        # An optional AST field (``Return.value`` for example) is None on one
+        # side and a node on the other; that is a difference, not a crash.
         elif left != right:
             return _where(source), _where(destination)
     return _where(source), _where(destination)
@@ -345,6 +334,8 @@ def _first_difference(source: ast.AST, destination: ast.AST) -> tuple[str, str]:
 
 def _first_list_difference(left: list[object], right: list[object]) -> tuple[str, str] | None:
     for index, (a, b) in enumerate(zip(left, right, strict=False)):
+        # A list field such as ``arguments.kw_defaults`` holds None beside a
+        # node; compare the items directly instead of dumping them.
         if not isinstance(a, ast.AST) or not isinstance(b, ast.AST):
             if a != b:
                 return f"item {index}", f"item {index}"
@@ -381,6 +372,8 @@ def _read_facts(
     rebind = facts.get("rebind", ())
     if not isinstance(source, str) or not isinstance(destination, str):
         return None
+    # A non-string kind can be unhashable, so reject it here and never let the
+    # comparison test it against the kind set.
     if not isinstance(kind, str) or not isinstance(encoding, str):
         return None
     if not isinstance(rebind, (list, tuple)) or not all(isinstance(name, str) for name in rebind):

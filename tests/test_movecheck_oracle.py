@@ -297,6 +297,29 @@ def test_first_difference_helpers_report_the_first_item() -> None:
     assert _where(ast.Load()) == "an earlier line"
 
 
+def test_optional_ast_field_none_on_one_side_is_a_difference() -> None:
+    # ``Return.value`` is None on the bare return and a node on the other side.
+    # The comparison must report the difference, never raise on the None side.
+    result = compare("def f():\n    return\n", "def f():\n    return 1\n")
+    assert result.outcome == "fail"
+    assert result.detail == "first difference: source line 2, destination line 2"
+
+
+def test_optional_ast_list_item_none_on_one_side_is_a_difference() -> None:
+    # ``arguments.kw_defaults`` holds None beside a node when only one side
+    # supplies a keyword-only default. That is a difference, not a crash.
+    result = compare("def f(*, x):\n    pass\n", "def f(*, x=1):\n    pass\n")
+    assert result.outcome == "fail"
+    assert result.detail == "first difference: source item 0, destination item 0"
+
+
+def test_a_kind_that_cannot_be_hashed_is_no_result() -> None:
+    # Facts may carry an invalid kind. A list is unhashable, so it must be
+    # rejected as no result before the comparison ever inspects it.
+    facts = {"source": "x = 1\n", "destination": "x = 1\n", "kind": []}
+    assert score(facts) == "no_result"
+
+
 def test_data_detail_names_the_byte_or_the_shorter_file() -> None:
     differing = compare(b"\xff\x00", b"\xff\x01", kind="data")
     assert differing.outcome == "fail"
@@ -341,6 +364,22 @@ def test_transcript_names_a_one_sided_rebind_and_skips_absent_names() -> None:
         for line in result.transcript
     ), result.transcript
     assert not any(line.startswith("rebind ABSENT:") for line in result.transcript)
+
+
+def test_transcript_names_a_rebind_under_a_module_level_if() -> None:
+    source = "ready = True\nif ready:\n    TOOL = 1\n"
+    destination = "ready = True\nif ready:\n    TOOL = 2\n"
+    result = compare(source, destination, rebind=["TOOL"])
+    assert result.outcome == "pass"
+    assert "rebind TOOL: source = 1; destination = 2" in result.transcript
+
+
+def test_transcript_names_every_repeated_rebind_value() -> None:
+    source = "TOOL = 1\nTOOL = 2\n"
+    destination = "TOOL = 3\nTOOL = 4\n"
+    result = compare(source, destination, rebind=["TOOL"])
+    assert result.outcome == "pass"
+    assert "rebind TOOL: source = 1 -> 2; destination = 3 -> 4" in result.transcript
 
 
 def test_only_a_single_name_assignment_is_a_declared_rebind() -> None:

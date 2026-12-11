@@ -8,7 +8,10 @@ id of each destination file. The manifest itself is not an entry.
 from __future__ import annotations
 
 import hashlib
+import shutil
+import subprocess
 import tomllib
+import zipfile
 from pathlib import Path
 
 from nocap import __version__
@@ -61,3 +64,33 @@ def test_every_manifest_blob_matches_its_file() -> None:
         path = ROOT / str(entry["destination"])
         assert path.is_file(), entry["destination"]
         assert entry["destination_blob"] == blob_id(path.read_bytes()), entry["destination"]
+
+
+def _wheel_member_sources(tmp_path: Path) -> set[str]:
+    """Return the repository path of every member the built wheel ships."""
+    uv = shutil.which("uv")
+    assert uv is not None, "uv is required to build the release wheel"
+    out = tmp_path / "dist"
+    completed = subprocess.run(
+        [uv, "build", "--wheel", "--out-dir", str(out)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    wheels = sorted(out.glob("nocap-*.whl"))
+    assert len(wheels) == 1, [path.name for path in wheels]
+    with zipfile.ZipFile(wheels[0]) as archive:
+        members = [name for name in archive.namelist() if not name.endswith("/")]
+    return {f"src/{name}" for name in members if ".dist-info/" not in name}
+
+
+def test_manifest_covers_every_shipped_wheel_member(tmp_path: Path) -> None:
+    # The inventory is judged against the wheel the build actually ships, so a
+    # file the build adds without a manifest entry fails here. The manifest
+    # itself is the inventory and is not one of its own entries.
+    destinations = {str(entry["destination"]) for entry in _entries()}
+    shipped = _wheel_member_sources(tmp_path)
+    shipped.discard(MANIFEST.relative_to(ROOT).as_posix())
+    assert sorted(shipped - destinations) == []
