@@ -1,7 +1,9 @@
 ---
 slice: "nocap-release-tagger"
-pr: 4
+pr: 5
 created: "2026-12-11"
+depends_on: []
+supersedes: []
 files:
   - ".github/workflows/release.yml"
   - "receipts/2026-12-11--nocap-release-tagger.md"
@@ -23,7 +25,6 @@ Target repository `butshouldwe/nocap`, base `main` at
 "Create the tag", with exit 128. The runner had no git identity, so
 `git tag -a` could not form a tagger: the run log records
 `fatal: empty ident name (for <runner@...>) not allowed`
-
 (`base-run-48716173569-fatal.txt`, `base-run-48716173569-steps.txt`). Step 10,
 "Publish the release", was skipped, and no tag or release exists.
 
@@ -41,9 +42,10 @@ config. The tag stays annotated with the message `nocap $VERSION`.
 **The tag write runs in both modes.** "Create the tag (local, annotated)" has
 no `if:`; it runs for a real release and for a dry run. It verifies the object
 with `test "$(git cat-file -t "v$VERSION")" = tag`. A new step, "Push the tag",
-carries the `if: ${{ !inputs.dry_run }}` gate and runs only `git push origin
-"refs/tags/v$VERSION"`. "Publish the release" keeps its existing gate. The
-dry-run summary now reports the local tag instead of claiming no tag exists.
+carries the `if: ${{ !inputs.dry_run }}` gate and runs only
+`git push origin "refs/tags/v$VERSION"`. "Publish the release" keeps its
+existing gate. The dry-run summary now reports the local tag instead of
+claiming no tag exists.
 
 Nothing else changes: no permission block, no environment block, no PyPI.
 
@@ -78,46 +80,57 @@ code.
 `tagger github-actions[bot] <41898983+github-actions[bot]@users.noreply.github.com>`.
 
 **Workflow shape, red at base and green at head.** `coverage-base-head.txt`
-parses both revisions with PyYAML and checks five properties. Base fails four
-(the tag step is gated, no `-c` identity, no `cat-file` verification); head
-passes all five.
+parses both revisions with PyYAML and checks seven properties. Base fails four
+(the tag step is gated, no `-c` identity name, no `-c` identity email, no
+`cat-file` verification); head passes all seven.
 
-**Workflow dispatch runs.** Pending. See `## Open gate` below.
+**The dispatched dry runs the card asked for: dropped by the spec owner.** A
+`workflow_dispatch` run needs the `release` environment, which is gated to
+`main` and to Steve's approval. Base dry run `48881896835` waited on that
+required reviewer and was cancelled; the head dry run `48881273521` was refused
+before any step ran, with `Branch "kernel/release-tagger" is not allowed to
+deploy to release due to environment protection rules.`
+(`branch-policy-48881273521.txt`). Chief's ruling of 2026-12-11 21:55Z dropped
+both runs and named this record as the replacement proof: the production red,
+the local red and green controls, the shape check, and the real `0.0.1` run
+after merge as the live proof. This receipt claims no dispatched run.
 
-## Open gate
+**PR number.** This PR replaces #4. It carries the same commits; renaming the
+head branch to `nocap/release-tagger` for the public repo closed #4, and GitHub
+does not reopen a PR whose old head branch no longer exists.
 
-Two `workflow_dispatch` runs are cited by the card as proof, and both need an
-approval or a setting that only Steve holds.
-
-- `48881896835` is a dry run on `main` at the base revision. It is `waiting`:
-  the `release` environment requires reviewer `sdalonzo` before the job starts.
-- A dry run on the PR branch is refused before the job starts. Run
-  `48881273521`, dispatched on this branch, failed with zero steps:
-  `Branch "kernel/release-tagger" is not allowed to deploy to release due to
-  environment protection rules.` (`branch-policy-48881273521.txt`). The
-  environment's custom branch policy lists `main` only.
-
-So the red dry run needs Steve's approval on 48881896835, and the green dry run
-at the head needs `kernel/release-tagger` in the environment's branch policy for
-the duration of the run, or a decision to change how the workflow attaches the
-environment. This receipt does not claim either run.
+**CI at the head.** Recorded in the PR body and in the review handoff, read from
+`gh pr checks` and the run's job list at the pushed head.
 
 ## Accepted risks
 
+- The two commits this one sits on carry an agent author identity from the
+  first push, and the public-repo convention asks for the maintainer's noreply
+  identity. The card forbids rewriting the branch, so they are left as pushed;
+  a squash merge replaces that authorship with the merger's. This commit uses
+  the maintainer noreply identity.
 - The local red control reproduces the failure class (no usable identity, exit
   128), not the runner's exact final line. The runner's line is cited from the
   run log.
 - The workflow shape check reads YAML with PyYAML from the project's own
   environment. It checks declared structure, not GitHub's evaluation.
+- The dry run now exercises the tag write and the annotated-tag check, but not
+  the push. A defect in the push itself stays unexercised until a real release;
+  that push is unchanged from the base revision.
+- The live proof is the first real `0.0.1` run after merge, which Chief
+  re-dispatches and Steve approves. Nothing here claims that run has happened.
 
 ## Confidence
 
-High that the tag command now sets a tagger identity and that the tag is
-annotated. High that the tag write runs under `dry_run=true`. No claim that a
-GitHub-hosted dry run has passed yet.
+High that the tag command sets a tagger identity scoped to that command and
+writes no git config. High that the tag write runs under `dry_run=true` and
+leaves an annotated object. High that the push and the release stay gated. No
+claim that a dispatched dry run has passed, by the spec owner's ruling.
 
 ## Reviewer Guidance
 
 Check the two gated steps: `git push` and `gh release create` still carry
 `if: ${{ !inputs.dry_run }}`, and nothing else in the file moved. The tag step's
 `-c` flags are the whole fix; a `git config --global` would be a regression.
+Check that the replacement proof is the one the spec owner named, and that no
+sentence claims a dispatched run.
