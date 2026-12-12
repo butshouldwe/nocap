@@ -80,9 +80,20 @@ code.
 `tagger github-actions[bot] <41898983+github-actions[bot]@users.noreply.github.com>`.
 
 **Workflow shape, red at base and green at head.** `coverage-base-head.txt`
-parses both revisions with PyYAML and checks seven properties. Base fails four
-(the tag step is gated, no `-c` identity name, no `-c` identity email, no
-`cat-file` verification); head passes all seven.
+parses both revisions with PyYAML, checks nine properties, and exits nonzero
+unless the base fails and the head passes. Base fails five (the tag step is
+gated, no `-c` identity name, no `-c` identity email, the tag step also pushes,
+no `cat-file` verification); head passes all nine. Three mutants of the head are
+each rejected: a repo-scoped `git config` line inside the tag step, a `git push`
+inside the tag step, and removal of the `cat-file` assertion. A second run with
+the head fed in as the base prints `NOT PROVEN`, so a missing red cannot pass.
+
+**Reworked after review.** The first version of this checker printed
+`NOT PROVEN` and still exited 0 when the base was green, and it rejected only
+`git config --global` and one push spelling. Both are fixed in the transcript
+above: the command exits nonzero unless the base is red, the head is green and
+every mutant is red, and it rejects any `git config` line or any `git push`
+inside the tag step.
 
 **The dispatched dry runs the card asked for: dropped by the spec owner.** A
 `workflow_dispatch` run needs the `release` environment, which is gated to
