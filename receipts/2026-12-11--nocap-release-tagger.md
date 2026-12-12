@@ -79,23 +79,42 @@ code.
 `cat-file: tag`; the tag object names
 `tagger github-actions[bot] <41898983+github-actions[bot]@users.noreply.github.com>`.
 
-**Workflow shape, red at base and green at head.** `coverage-base-head.txt`
-parses both revisions with PyYAML, checks twelve properties, and exits nonzero
-unless the base fails and the head passes. Base fails five (the tag step is
-gated, no `-c` identity name, no `-c` identity email, the tag step also pushes,
-no `cat-file` verification); head passes all twelve. Five mutants of the head
-are each rejected: a repo-scoped `git config` line inside the tag step, a
-`git push` inside the tag step, removal of the `cat-file` assertion, a second
-step that also tags, and an extra ungated push step. A second run with the head
-fed in as the base prints `NOT PROVEN`, so a missing red cannot pass.
+**Workflow shape and tag-step behaviour.** `coverage-base-head.txt` runs two
+checks on the base and the head.
 
-**Reworked after review.** The first version of this checker printed
-`NOT PROVEN` and still exited 0 when the base was green, and it rejected only
-`git config --global` and one push spelling. Both are fixed in the transcript
-above: the command exits nonzero unless the base is red, the head is green and
-every mutant is red, it rejects any `git config` line or any `git push` inside
-the tag step, and it requires exactly one step each for the tag write, the tag
-push and the release.
+The structural check reads the file with PyYAML: exactly one step runs
+`tag -a`, exactly one step declares `git push`, exactly one step declares
+`gh release create`; the tag step has no `if:`; the push step and the release
+step carry `if: ${{ !inputs.dry_run }}`.
+
+The behavioural check runs the head's tag step `run` block in a fresh
+repository with no git identity, with a `git` on `PATH` that records the argv of
+every invocation. The step must exit 0; exactly one invocation must be `tag -a`,
+and that invocation must carry `-c user.name=github-actions[bot]`,
+`-c user.email=41898983+github-actions[bot]@users.noreply.github.com` and
+`-m nocap 0.0.1`; no invocation may be `config` or `push`. The same step then
+runs again with `cat-file -t` forced to print `commit`, and must exit nonzero:
+that is the assertion doing its job.
+
+Base fails both checks: the tag step is gated, and it exits 128 with no identity.
+Head passes both. Nine mutants of the head are red: `git config` appended,
+`git -c ... config` appended, `git push` appended, `git -c ... push` appended,
+`|| true` on the assertion, the identity moved onto another command, a
+lightweight tag, a second step that also tags, and an extra ungated push step.
+A negative control with the push step removed is red too.
+
+Because the tag step is executed rather than matched, comments, folding and
+alternate spellings cannot evade that half. The structural half is a static
+reading of the declared YAML: it counts steps and reads `if:`; it does not parse
+shell (see the accepted risk below).
+
+**Reworked after two review rounds.** The first version of this checker printed
+`NOT PROVEN` and still exited 0 when the base was green, and it graded the step
+by matching its text: a `git -c ... config`, a `git -c ... push`, an assertion
+followed by `|| true`, or the identity moved onto another command all passed.
+The control now executes the tag step and reads the argv git was given, and it
+injects a failing `cat-file` to prove the assertion is effective. The structural
+half no longer claims to parse shell.
 
 **The dispatched dry runs the card asked for: dropped by the spec owner.** A
 `workflow_dispatch` run needs the `release` environment, which is gated to
@@ -122,6 +141,11 @@ does not reopen a PR whose old head branch no longer exists.
   identity. The card forbids rewriting the branch, so they are left as pushed;
   a squash merge replaces that authorship with the merger's. This commit uses
   the maintainer noreply identity.
+- The structural half of `coverage-base-head.txt` is a static reading of the
+  declared YAML: it counts steps and reads their `if:`. It does not parse
+  shell, so an invocation hidden in another step's text in a form the token
+  match misses, or one that bypasses `PATH` with an absolute path, would not be
+  observed. This diff adds no other step, and the tag step itself is executed.
 - The local red control reproduces the failure class (no usable identity, exit
   128), not the runner's exact final line. The runner's line is cited from the
   run log.
