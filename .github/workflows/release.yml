@@ -113,13 +113,29 @@ jobs:
           sha256sum "nocap-${VERSION}-py3-none-any.whl" "nocap-${VERSION}.tar.gz" > SHA256SUMS
           cat SHA256SUMS
 
+      - name: Unpack the wheel for the SBOM
+        # Syft does not catalog the Python metadata inside a wheel archive.
+        # Scan only the extracted wheel, not the build output directory.
+        run: |
+          set -euo pipefail
+          mkdir wheel-sbom-input
+          python3 -m zipfile -e "dist/nocap-${VERSION}-py3-none-any.whl" wheel-sbom-input
+
       - name: SBOM (SUPPLYCHAIN-SBOM-PER-RELEASE)
         uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
         with:
-          path: dist
+          path: wheel-sbom-input
           format: spdx-json
           output-file: dist/nocap-${{ inputs.version }}.spdx.json
           upload-artifact: false
+          upload-release-assets: false
+
+      - name: Verify the release SBOM
+        run: |
+          set -euo pipefail
+          python3 -m ci.gates.release_sbom \
+            "dist/nocap-${VERSION}-py3-none-any.whl" \
+            "dist/nocap-${VERSION}.spdx.json" "$VERSION"
 
       - name: Create the tag (local, annotated)
         # The runner has no git identity: release run 48716173569 failed here
