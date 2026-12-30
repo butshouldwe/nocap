@@ -289,12 +289,23 @@ def test_fail_detail_names_the_first_differing_lines() -> None:
     assert _compare_pair("C20").detail == ("first difference: source line 16, destination line 16")
 
 
+def test_operator_difference_uses_the_enclosing_expression() -> None:
+    result = compare("x = (\n    a + b\n)", "\nx = (\n    a - b\n)")
+    assert result.detail == "first difference: source line 2, destination line 3"
+
+
 def test_first_difference_helpers_report_the_first_item() -> None:
     from nocap.movecheck.scorer import _first_list_difference, _where
 
-    assert _first_list_difference([1], [1]) is None
-    assert _first_list_difference([1, 2], [1, 3]) == ("item 1", "item 1")
-    assert _where(ast.Load()) == "an earlier line"
+    enclosing = ("line 2", "line 3")
+    assert _first_list_difference([1], [1], enclosing) is None
+    assert _first_list_difference([1, 2], [1, 3], enclosing) == enclosing
+    assert _first_list_difference([ast.Lt()], [], enclosing) == (
+        "line 2",
+        "no destination statement",
+    )
+    assert _first_list_difference([], [ast.Lt()], enclosing) == ("no source statement", "line 3")
+    assert _where(ast.Load(), "line 2") == "line 2"
 
 
 def test_optional_ast_field_none_on_one_side_is_a_difference() -> None:
@@ -310,7 +321,7 @@ def test_optional_ast_list_item_none_on_one_side_is_a_difference() -> None:
     # supplies a keyword-only default. That is a difference, not a crash.
     result = compare("def f(*, x):\n    pass\n", "def f(*, x=1):\n    pass\n")
     assert result.outcome == "fail"
-    assert result.detail == "first difference: source item 0, destination item 0"
+    assert result.detail == "first difference: source line 1, destination line 1"
 
 
 def test_a_kind_that_cannot_be_hashed_is_no_result() -> None:

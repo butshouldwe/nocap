@@ -1,6 +1,6 @@
 [project]
 name = "nocap"
-version = "0.0.1"
+version = "0.0.2"
 description = "Verdicts on evidence: typed, dependency-free scorers and predicates."
 readme = "README.md"
 license = "MIT"

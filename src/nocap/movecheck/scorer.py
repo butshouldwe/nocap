@@ -312,42 +312,50 @@ def _import_diff(source: list[str], destination: list[str]) -> list[str]:
     return lines
 
 
-def _first_difference(source: ast.AST, destination: ast.AST) -> tuple[str, str]:
+def _first_difference(
+    source: ast.AST,
+    destination: ast.AST,
+    enclosing: tuple[str, str] = ("an earlier line", "an earlier line"),
+) -> tuple[str, str]:
+    # Operators and arguments lack line numbers. Keep each side's nearest parent.
+    here = _where(source, enclosing[0]), _where(destination, enclosing[1])
     if type(source) is not type(destination):
-        return _where(source), _where(destination)
+        return here
     for name in source._fields:
         left = getattr(source, name)
         right = getattr(destination, name)
         if isinstance(left, list) and isinstance(right, list):
-            difference = _first_list_difference(left, right)
+            difference = _first_list_difference(left, right, here)
             if difference is not None:
                 return difference
         elif isinstance(left, ast.AST) and isinstance(right, ast.AST):
             if _dump(left) != _dump(right):
-                return _first_difference(left, right)
+                return _first_difference(left, right, here)
         # An optional AST field (``Return.value`` for example) is None on one
         # side and a node on the other; that is a difference, not a crash.
         elif left != right:
-            return _where(source), _where(destination)
-    return _where(source), _where(destination)
+            return here
+    return here
 
 
-def _first_list_difference(left: list[object], right: list[object]) -> tuple[str, str] | None:
-    for index, (a, b) in enumerate(zip(left, right, strict=False)):
+def _first_list_difference(
+    left: list[object], right: list[object], enclosing: tuple[str, str]
+) -> tuple[str, str] | None:
+    for a, b in zip(left, right, strict=False):
         # A list field such as ``arguments.kw_defaults`` holds None beside a
         # node; compare the items directly instead of dumping them.
         if not isinstance(a, ast.AST) or not isinstance(b, ast.AST):
             if a != b:
-                return f"item {index}", f"item {index}"
+                return enclosing
             continue
         if _dump(a) != _dump(b):
-            return _first_difference(a, b)
+            return _first_difference(a, b, enclosing)
     if len(left) > len(right):
         extra = left[len(right)]
-        return _where(extra), "no destination statement"
+        return _where(extra, enclosing[0]), "no destination statement"
     if len(right) > len(left):
         extra = right[len(left)]
-        return "no source statement", _where(extra)
+        return "no source statement", _where(extra, enclosing[1])
     return None
 
 
@@ -355,9 +363,9 @@ def _dump(node: ast.AST) -> str:
     return ast.dump(node, include_attributes=False)
 
 
-def _where(node: object) -> str:
+def _where(node: object, fallback: str) -> str:
     line = getattr(node, "lineno", None)
-    return f"line {line}" if isinstance(line, int) else "an earlier line"
+    return f"line {line}" if isinstance(line, int) else fallback
 
 
 def _read_facts(

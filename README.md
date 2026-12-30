@@ -10,12 +10,22 @@ A vacuous check is cap: a check that passes without testing what it claims.
 This library exists to make that class of check fail in CI instead of in
 review.
 
-## Status
+## Compare a moved file
 
-Step 0 of ADR-072:
-the repository, every founding gate and the release workflow exist and are
-green on an empty package. There is no scorer yet and no release. Step 1
-moves `evidence-check.py` and `run-result-check.py` here.
+`nocap.movecheck` compares file contents, not paths. By default `compare()`
+compares Python syntax after normalization. Use `kind="data"` for bytes.
+
+```python
+from nocap.movecheck import compare
+
+result = compare("a + b", "a - b")
+assert result.outcome == "fail"
+print(result.detail)
+```
+
+`score({"source": "a + b", "destination": "a - b"})` returns only the
+verdict: `pass`, `fail` or `no_result`. The caller supplies the contents;
+the scorer does not read Git or wheels.
 
 ## Gates that must be green from the first commit
 

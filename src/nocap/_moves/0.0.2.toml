@@ -1,0 +1,27 @@
+schema = 1
+version = "0.0.2"
+
+[[entry]]
+kind = "own"
+destination = "src/nocap/__init__.py"
+destination_blob = "16c40bed02f1caef13b372a7fcac5fc4f550d2ca"
+
+[[entry]]
+kind = "own"
+destination = "src/nocap/movecheck/scorer.py"
+destination_blob = "1d562a63b02da5d104f070bf542d1e888b75dc16"
+
+[[entry]]
+kind = "own"
+destination = "tests/test_gates_mutation.py"
+destination_blob = "c4de9768b276db6e0cc448ea1ff3bfa61356088b"
+
+[[entry]]
+kind = "own"
+destination = "tests/test_movecheck_manifest.py"
+destination_blob = "97afbdc85d0b70fe4722e6ab4e66a46b15c35b5e"
+
+[[entry]]
+kind = "own"
+destination = "tests/test_movecheck_oracle.py"
+destination_blob = "88bf587e849eb78c028fd8dec2c8c0eb72500630"

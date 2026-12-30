@@ -309,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
         counts["mutants"] = len(mutants)
         if not findings:
             findings = check_declared(root, mutants)
+            counts["survivors"] = sum(f.code == M1_SURVIVOR for f in findings)
         summary = f"{counts['mutants']} mutant(s), {counts['survivors']} survivor(s)"
     else:
         findings, counts = check_tool(root, root / args.pyproject)
