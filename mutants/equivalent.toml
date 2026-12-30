@@ -19,6 +19,5 @@ equivalent = [
   { id = "nocap.movecheck.scorer.x__clean_function_annotations__mutmut_6", reason = "reached only when a mutant turns default stripping on; production keeps every default value" },
   { id = "nocap.movecheck.scorer.x__clean_function_annotations__mutmut_7", reason = "reached only when a mutant turns default stripping on; production keeps every default value" },
   { id = "nocap.movecheck.scorer.x__clean_function_annotations__mutmut_8", reason = "reached only when a mutant turns default stripping on; production keeps every default value" },
-  { id = "nocap.movecheck.scorer.x__first_difference__mutmut_4", reason = "both compared nodes have the same type, so an ast field is a list on both sides or on neither" },
-  { id = "nocap.movecheck.scorer.x__dump__mutmut_1", reason = "this helper runs only after the top-level trees already differ; the verdict is fixed before it, so only the diagnostic line can move" },
+  { id = "nocap.movecheck.scorer.x__first_difference__mutmut_7", reason = "both compared nodes have the same type, so an ast field is a list on both sides or on neither" },
 ]

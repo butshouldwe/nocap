@@ -5,6 +5,6 @@ check: it compares a destination file with its source and returns pass, fail or
 no result. The Git and wheel reads that feed it are a runner and land later.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 
 __all__ = ["__version__"]

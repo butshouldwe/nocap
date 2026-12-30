@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from ci.gates.mutation import (
     judge_results,
     judge_survivors,
     load_declared,
+    main,
     parse_results,
     parse_survivors,
     scorer_files,
@@ -38,6 +40,14 @@ def test_declared_gate(case: str, killed: bool) -> None:
     assert bool(survivor_findings) is not killed
     if not killed:
         assert "revert-never-fail" in survivor_findings[0].detail
+
+
+def test_declared_summary_counts_survivors(capsys: pytest.CaptureFixture[str]) -> None:
+    args = ["--declared", "--root", str(FIXTURES / "survivor")]
+    assert main(args) == 1
+    assert "1 mutant(s), 1 survivor(s)" in capsys.readouterr().out
+    assert main([*args, "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["survivors"] == 1
 
 
 def test_tool_gate_rejects_an_unlisted_survivor() -> None:
